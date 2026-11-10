@@ -1,0 +1,23 @@
+classDiagram
+  direction TB
+  class PayCalculator {
+    +cfg: PayRuleConfig
+    +calculate(start, end, minutes, rate)
+  }
+  class PayRuleStrategy {
+    <<interface>>
+    +line_items(seg, rate, cfg)
+  }
+  class PayRuleConfig {
+    +version
+    +platform_fee_per_hour
+    +night_premium_rate
+    +weekend_premium_rate
+    +stack_premiums
+  }
+  PayCalculator o-- PayRuleStrategy
+  PayCalculator --> PayRuleConfig
+  PayRuleStrategy <|.. NormalRateStrategy
+  PayRuleStrategy <|.. NightPremiumStrategy
+  PayRuleStrategy <|.. WeekendPremiumStrategy
+  PayRuleStrategy <|.. PlatformFeeStrategy

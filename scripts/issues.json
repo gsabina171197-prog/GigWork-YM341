@@ -1,0 +1,370 @@
+{
+ "labels": [
+  {
+   "name": "IP-1 mimari",
+   "color": "5319e7",
+   "description": "Olay altyapısı, State, UML, dokümantasyon"
+  },
+  {
+   "name": "IP-2 kimlik-yonetim",
+   "color": "1d76db",
+   "description": "Kayıt, profil, belge, platform yönetimi"
+  },
+  {
+   "name": "IP-3 ilan-eslestirme",
+   "color": "0e8a16",
+   "description": "İlan, arama, başvuru, Specification, yedek çalışan"
+  },
+  {
+   "name": "IP-4 mesai-ucret",
+   "color": "d93f0b",
+   "description": "Giriş–çıkış, Strategy ücret, ödeme, puan, rapor"
+  },
+  {
+   "name": "test",
+   "color": "fbca04",
+   "description": "Test görevi"
+  },
+  {
+   "name": "docs",
+   "color": "c5def5",
+   "description": "Dokümantasyon / UML"
+  },
+  {
+   "name": "design-pattern",
+   "color": "bfd4f2",
+   "description": "State / Specification / Observer / Strategy"
+  },
+  {
+   "name": "IP-5 teslim",
+   "color": "7f8c8d",
+   "description": "Entegrasyon ve teslim"
+  }
+ ],
+ "milestones": [
+  {
+   "title": "Faz 1 – Analiz",
+   "due_on": "2026-10-20T20:59:59Z"
+  },
+  {
+   "title": "Faz 2 – Tasarım",
+   "due_on": "2026-10-31T20:59:59Z"
+  },
+  {
+   "title": "Faz 3 – Geliştirme",
+   "due_on": "2026-11-21T20:59:59Z"
+  },
+  {
+   "title": "Faz 4 – Entegrasyon ve Test",
+   "due_on": "2026-12-05T20:59:59Z"
+  },
+  {
+   "title": "Faz 5 – Teslim",
+   "due_on": "2026-12-19T20:59:59Z"
+  }
+ ],
+ "issues": [
+  {
+   "title": "[İP-1] Gereksinim analizi ve kullanım senaryoları",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari",
+    "docs"
+   ],
+   "milestone": "Faz 1 – Analiz",
+   "body": "PDF §2–4'teki roller, modüller (A–N) ve 5 senaryonun fonksiyonel/fonksiyonel olmayan gereksinimlere dönüştürülmesi."
+  },
+  {
+   "title": "[İP-1] UML kullanım durumu diyagramı",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari",
+    "docs"
+   ],
+   "milestone": "Faz 2 – Tasarım",
+   "body": "Çalışan, İşletme Yöneticisi, Platform Yöneticisi, Zamanlayıcı aktörleri. docs/diagrams/use_case.mmd"
+  },
+  {
+   "title": "[İP-1] UML sınıf diyagramı (domain + desenler)",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari",
+    "docs",
+    "design-pattern"
+   ],
+   "milestone": "Faz 2 – Tasarım",
+   "body": "docs/diagrams/class.mmd"
+  },
+  {
+   "title": "[İP-1] Sıra diyagramları: ödeme olay zinciri ve yedek çalışan",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari",
+    "docs"
+   ],
+   "milestone": "Faz 2 – Tasarım",
+   "body": "ShiftCompleted → HoursApproved → EarningsCalculated → PaymentRecordCreated"
+  },
+  {
+   "title": "[İP-1] Bileşen, dağıtım ve durum diyagramları",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari",
+    "docs"
+   ],
+   "milestone": "Faz 2 – Tasarım",
+   "body": "component.mmd, deployment.mmd, state_assignment.mmd"
+  },
+  {
+   "title": "[İP-1] EventBus (Observer) + olay günlüğü",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari",
+    "design-pattern"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "infrastructure/event_bus.py – kuyruklu dağıtım, hata izolasyonu, log."
+  },
+  {
+   "title": "[İP-1] Domain olayları",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "domain/events.py"
+  },
+  {
+   "title": "[İP-1] Vardiya ve başvuru durum makinesi (State)",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari",
+    "design-pattern"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "domain/states.py + tests/test_state_pattern.py"
+  },
+  {
+   "title": "[İP-1] Bildirim servisi (Observer abonelikleri)",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "application/notification_service.py – Modül L"
+  },
+  {
+   "title": "[İP-1] Composition root ve ADR'ler",
+   "owner": "OGR1",
+   "labels": [
+    "IP-1 mimari",
+    "docs"
+   ],
+   "milestone": "Faz 4 – Entegrasyon ve Test",
+   "body": "container.py, docs/adr/*"
+  },
+  {
+   "title": "[İP-2] Kimlik doğrulama: parola özeti ve imzalı token",
+   "owner": "OGR1",
+   "labels": [
+    "IP-2 kimlik-yonetim"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "security.py + tests/test_security.py"
+  },
+  {
+   "title": "[İP-2] Çalışan ve işletme kaydı, profil, çalışma konumları",
+   "owner": "OGR1",
+   "labels": [
+    "IP-2 kimlik-yonetim"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "application/account_service.py – Modül A"
+  },
+  {
+   "title": "[İP-2] Belge yükleme, yönetici onayı, süre taraması",
+   "owner": "OGR1",
+   "labels": [
+    "IP-2 kimlik-yonetim"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "Modül D"
+  },
+  {
+   "title": "[İP-2] RBAC ve işletme veri izolasyonu",
+   "owner": "OGR1",
+   "labels": [
+    "IP-2 kimlik-yonetim"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "application/base.py, api/deps.py"
+  },
+  {
+   "title": "[İP-2] Platform yönetimi: hesap denetimi, şikâyet, ücret kuralları, denetim kaydı",
+   "owner": "OGR1",
+   "labels": [
+    "IP-2 kimlik-yonetim"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "AdminService + api/routers/admin.py – Modül N"
+  },
+  {
+   "title": "[İP-2] Auth ve admin API uç noktaları",
+   "owner": "OGR1",
+   "labels": [
+    "IP-2 kimlik-yonetim"
+   ],
+   "milestone": "Faz 4 – Entegrasyon ve Test",
+   "body": "api/routers/auth.py, admin.py, main.py hata eşlemesi"
+  },
+  {
+   "title": "[İP-3] ER diyagramı ve PostgreSQL şeması",
+   "owner": "OGR1",
+   "labels": [
+    "IP-3 ilan-eslestirme",
+    "docs"
+   ],
+   "milestone": "Faz 2 – Tasarım",
+   "body": "db/schema.sql – kısıtlar (exclusion, unique, partial index)"
+  },
+  {
+   "title": "[İP-3] Vardiya ilanı oluşturma, düzenleme, yayımlama, iptal",
+   "owner": "OGR1",
+   "labels": [
+    "IP-3 ilan-eslestirme"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "application/shift_service.py – Modül B"
+  },
+  {
+   "title": "[İP-3] İş arama ve filtreleme, ilan detayı ve tahmini kazanç",
+   "owner": "OGR1",
+   "labels": [
+    "IP-3 ilan-eslestirme"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "Modül C"
+  },
+  {
+   "title": "[İP-3] Uygunluk kuralları (Specification)",
+   "owner": "OGR1",
+   "labels": [
+    "IP-3 ilan-eslestirme",
+    "design-pattern"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "domain/specifications.py + tests/test_specification_pattern.py"
+  },
+  {
+   "title": "[İP-3] Başvuru, kabul/ret, kontenjan, takvim",
+   "owner": "OGR1",
+   "labels": [
+    "IP-3 ilan-eslestirme"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "application/application_service.py – Modül E"
+  },
+  {
+   "title": "[İP-3] Yedek çalışan eşleştirme ve süreli teklif",
+   "owner": "OGR1",
+   "labels": [
+    "IP-3 ilan-eslestirme"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "application/backup_service.py – Modül K, eşzamanlılık testi"
+  },
+  {
+   "title": "[İP-3] İlan/başvuru/yedek API uç noktaları",
+   "owner": "OGR1",
+   "labels": [
+    "IP-3 ilan-eslestirme"
+   ],
+   "milestone": "Faz 4 – Entegrasyon ve Test",
+   "body": "api/routers/shifts.py, applications.py, backups.py"
+  },
+  {
+   "title": "[İP-3] PostgreSQL repository adaptörü (SQLAlchemy) ve migration",
+   "owner": "OGR1",
+   "labels": [
+    "IP-3 ilan-eslestirme"
+   ],
+   "milestone": "Faz 4 – Entegrasyon ve Test",
+   "body": "Repository protokolünü db/schema.sql üzerinde uygula; SELECT … FOR UPDATE ile kontenjan kilidi; mevcut testleri PostgreSQL ile de çalıştır."
+  },
+  {
+   "title": "[İP-4] Coğrafi sınır ve mesafe hesabı",
+   "owner": "OGR1",
+   "labels": [
+    "IP-4 mesai-ucret"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "domain/geo.py"
+  },
+  {
+   "title": "[İP-4] Konumla giriş–çıkış, geç kalma/erken ayrılma, manuel inceleme",
+   "owner": "OGR1",
+   "labels": [
+    "IP-4 mesai-ucret"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "application/attendance_service.py – Modül G"
+  },
+  {
+   "title": "[İP-4] Ücret kuralları (Strategy)",
+   "owner": "OGR1",
+   "labels": [
+    "IP-4 mesai-ucret",
+    "design-pattern"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "domain/pricing.py + tests/test_pricing_strategy.py – Modül H"
+  },
+  {
+   "title": "[İP-4] Kazanç ve günlük ödeme kaydı (olay işleyicileri)",
+   "owner": "OGR1",
+   "labels": [
+    "IP-4 mesai-ucret"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "application/payroll_service.py – Modül I"
+  },
+  {
+   "title": "[İP-4] Karşılıklı puanlama",
+   "owner": "OGR1",
+   "labels": [
+    "IP-4 mesai-ucret"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "application/rating_service.py – Modül J"
+  },
+  {
+   "title": "[İP-4] İşletme raporları ve platform istatistikleri",
+   "owner": "OGR1",
+   "labels": [
+    "IP-4 mesai-ucret"
+   ],
+   "milestone": "Faz 3 – Geliştirme",
+   "body": "ReportingService – Modül M"
+  },
+  {
+   "title": "[İP-4] Uçtan uca senaryo testleri (PDF §4)",
+   "owner": "OGR1",
+   "labels": [
+    "IP-4 mesai-ucret",
+    "test"
+   ],
+   "milestone": "Faz 4 – Entegrasyon ve Test",
+   "body": "tests/test_scenarios.py, tests/test_api.py"
+  },
+  {
+   "title": "[İP-5] Entegrasyon, CI, rapor ve sunum",
+   "owner": "OGR1",
+   "labels": [
+    "IP-5 teslim",
+    "docs"
+   ],
+   "milestone": "Faz 5 – Teslim",
+   "body": "README, rapor, bireysel katkı tablosu, sunum provası"
+  }
+ ]
+}

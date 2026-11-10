@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor W as Çalışan
+  actor B as İşletme
+  participant ATT as Attendance<br/>Service
+  participant BUS as EventBus
+  participant PAY as Payroll<br/>Service
+  participant CALC as PayCalculator<br/>(Strategy)
+  participant N as Notification<br/>Service
+  W->>ATT: check_out(konum)
+  ATT->>ATT: State: CHECKED_IN→COMPLETED
+  ATT->>BUS: ShiftCompleted
+  BUS-->>N: "saat onayı bekliyor"
+  Note over BUS,PAY: ShiftCompleted ücret hesaplatmaz
+  B->>ATT: approve_hours(dakika, not)
+  ATT->>ATT: State: COMPLETED→HOURS_APPROVED
+  ATT->>BUS: HoursApproved
+  BUS->>PAY: on_hours_approved(e)
+  PAY->>CALC: calculate(aralık, dakika, ücret)
+  CALC-->>PAY: BASE · NIGHT · WEEKEND · FEE
+  PAY->>PAY: earnings_record kaydet (idempotent)
+  PAY->>BUS: EarningsCalculated
+  BUS->>PAY: on_earnings_calculated(e)
+  PAY->>PAY: payment_record (PENDING)<br/>State: →PAYMENT_RECORDED
+  PAY->>BUS: PaymentRecordCreated
+  BUS-->>N: "günlük ödeme kaydı oluştu"

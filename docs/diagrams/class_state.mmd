@@ -1,0 +1,29 @@
+classDiagram
+  direction TB
+  class Assignment {
+    -_state: AssignmentState
+    +accept(at)
+    +check_in(at)
+    +check_out(at)
+    +approve_hours(min, by, at)
+    +record_payment(at)
+  }
+  class AssignmentState {
+    <<abstract>>
+    +accept(ctx)
+    +check_in(ctx)
+    +check_out(ctx)
+    +approve_hours(ctx)
+    +record_payment(ctx)
+    +mark_no_show(ctx)
+    +occupies_slot() bool
+  }
+  Assignment o--> AssignmentState : _state
+  AssignmentState <|-- Applied
+  AssignmentState <|-- Accepted
+  AssignmentState <|-- CheckedIn
+  AssignmentState <|-- Completed
+  AssignmentState <|-- Disputed
+  AssignmentState <|-- HoursApproved
+  AssignmentState <|-- PaymentRecorded
+  AssignmentState <|-- NoShow

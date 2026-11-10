@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  participant T as Zamanlayıcı
+  participant ATT as Attendance<br/>Service
+  participant BUS as EventBus
+  participant BK as Backup<br/>Service
+  actor C1 as Aday 1
+  actor C2 as Aday 2
+  T->>ATT: sweep() – 30 dk giriş yok
+  ATT->>ATT: State: ACCEPTED→NO_SHOW
+  ATT->>BUS: NoShowRecorded
+  BUS->>BK: open_backup_search()
+  BK->>BK: Specification ile filtrele<br/>(beceri, belge, çakışma, mesafe)
+  BK->>BK: puanla ve ilk 3'ü seç
+  BK-->>C1: BackupOfferSent (15 dk)
+  BK-->>C2: BackupOfferSent (15 dk)
+  par eşzamanlı
+    C1->>BK: accept_offer()
+  and
+    C2->>BK: accept_offer()
+  end
+  Note over BK: kilit / FOR UPDATE<br/>boş kontenjan kontrolü
+  BK-->>C1: 200 atandı
+  BK-->>C2: 409 kontenjan dolu
+  BK->>BUS: BackupOfferAccepted
+  opt süre dolarsa
+    T->>BK: expire_offers() → sonraki dalga
+  end

@@ -1,0 +1,30 @@
+flowchart LR
+  subgraph FE["Ön yüz bileşenleri"]
+    M["«component»<br/>Mobile App"]
+    W["«component»<br/>Web Panel"]
+  end
+  subgraph BE["«subsystem» GigWork Backend"]
+    AUTH["«component»<br/>Kimlik & Profil<br/>(A, D)"]
+    SHIFT["«component»<br/>İlan & Arama<br/>(B, C)"]
+    MATCH["«component»<br/>Başvuru & Eşleştirme<br/>(E, K)"]
+    ATTN["«component»<br/>Giriş–Çıkış & Saat Onayı<br/>(F, G)"]
+    PAYC["«component»<br/>Ücret & Ödeme<br/>(H, I)"]
+    TRUST["«component»<br/>Puanlama<br/>(J)"]
+    NOTIF["«component»<br/>Bildirim<br/>(L)"]
+    REP["«component»<br/>Raporlama & Yönetim<br/>(M, N)"]
+    EVT["«component»<br/>Event Bus"]
+  end
+  DBC[("«database»<br/>PostgreSQL")]
+  M -- "IAuth, IShiftSearch, IAttendance, IEarnings" --> BE
+  W -- "IShiftAdmin, IApproval, IReports, IAdmin" --> BE
+  MATCH -->|IEligibility| AUTH
+  MATCH -->|IShiftQuery| SHIFT
+  ATTN -->|IAssignment| MATCH
+  ATTN -- "ShiftCompleted / HoursApproved" --> EVT
+  EVT -- "HoursApproved" --> PAYC
+  EVT -- "NoShowRecorded" --> MATCH
+  EVT -- "tüm olaylar" --> NOTIF
+  PAYC -- "EarningsCalculated / PaymentRecordCreated" --> EVT
+  REP -->|IQuery| PAYC
+  TRUST -->|IAssignment| MATCH
+  BE --> DBC

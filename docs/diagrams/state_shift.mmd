@@ -1,0 +1,14 @@
+stateDiagram-v2
+  direction LR
+  [*] --> DRAFT
+  DRAFT --> OPEN: yayımla
+  OPEN --> FULL: kontenjan doldu
+  FULL --> OPEN: iptal ile yer açıldı
+  OPEN --> IN_PROGRESS: başlangıç saati
+  FULL --> IN_PROGRESS: başlangıç saati
+  IN_PROGRESS --> COMPLETED: tüm atamalar kapandı
+  DRAFT --> CANCELLED
+  OPEN --> CANCELLED
+  FULL --> CANCELLED
+  COMPLETED --> [*]
+  CANCELLED --> [*]

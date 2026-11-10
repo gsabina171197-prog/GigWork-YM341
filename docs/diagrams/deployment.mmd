@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph Phone["«device» Android / iOS telefon"]
+    RN["«artifact» gigwork-mobile.apk/ipa<br/>React Native"]
+  end
+  subgraph PC["«device» İşletme / yönetici bilgisayarı"]
+    BR["«execution env» Web tarayıcı"]
+  end
+  subgraph Cloud["«node» Bulut VM / Container platformu (Docker)"]
+    NG["«execution env» Nginx<br/>TLS · statik web paneli"]
+    subgraph AppNode["«container» api"]
+      UV["«artifact» gigwork-api<br/>Uvicorn + FastAPI (×2 replika)"]
+    end
+    subgraph Worker["«container» scheduler"]
+      SCH["«artifact» zamanlanmış işler<br/>gelmeme · teklif süresi · belge süresi"]
+    end
+    subgraph DBN["«container» db"]
+      PG[("PostgreSQL 16<br/>günlük yedek")]
+    end
+  end
+  FCM["«external» FCM / APNs push"]
+  RN -- "HTTPS 443 /api/v1" --> NG
+  BR -- "HTTPS 443" --> NG
+  NG -- "HTTP 8000" --> UV
+  UV -- "TCP 5432" --> PG
+  SCH -- "TCP 5432" --> PG
+  UV -.-> FCM
+  FCM -.-> RN

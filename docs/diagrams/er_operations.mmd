@@ -1,0 +1,65 @@
+erDiagram
+  APP_USER ||--o| WORKER_PROFILE : "profil"
+  SHIFT ||--o{ ASSIGNMENT : "başvuru/atama"
+  WORKER_PROFILE ||--o{ ASSIGNMENT : ""
+  ASSIGNMENT ||--o{ ASSIGNMENT_STATUS_HISTORY : "durum izi"
+  ASSIGNMENT ||--o| EARNINGS_RECORD : "kazanç"
+  PAY_RULE_VERSION ||--o{ EARNINGS_RECORD : "kural sürümü"
+  EARNINGS_RECORD ||--|{ EARNINGS_LINE_ITEM : "kalemler"
+  EARNINGS_RECORD ||--|| PAYMENT_RECORD : "ödeme"
+  SHIFT ||--o{ BACKUP_OFFER : ""
+  ASSIGNMENT ||--o{ BACKUP_OFFER : "yerine"
+  ASSIGNMENT ||--o{ RATING : "0..2"
+  APP_USER ||--o{ NOTIFICATION : ""
+  APP_USER ||--o{ COMPLAINT : ""
+  SHIFT { uuid id PK
+    uuid business_id FK
+    uuid location_id FK
+    timestamptz start_at
+    timestamptz end_at
+    smallint headcount
+    numeric hourly_rate
+    shift_status status }
+  WORKER_PROFILE { uuid user_id PK,FK
+    numeric home_lat
+    numeric home_lng
+    int rating_sum
+    int no_show_count }
+  ASSIGNMENT { uuid id PK
+    uuid shift_id FK
+    uuid worker_id FK
+    assignment_status status
+    tstzrange work_period "EXCLUDE overlap"
+    timestamptz check_in_at
+    timestamptz check_out_at
+    int approved_minutes }
+  EARNINGS_RECORD { uuid id PK
+    uuid assignment_id UK
+    varchar rule_version FK
+    numeric worker_amount
+    numeric platform_fee }
+  EARNINGS_LINE_ITEM { bigint id PK
+    uuid earnings_id FK
+    line_item_type type
+    int minutes
+    numeric amount }
+  PAYMENT_RECORD { uuid id PK
+    uuid assignment_id UK
+    date work_date
+    numeric worker_amount
+    numeric service_fee
+    payment_status status }
+  BACKUP_OFFER { uuid id PK
+    uuid shift_id FK
+    uuid worker_id FK
+    uuid replaced_assignment_id FK
+    timestamptz expires_at
+    offer_status status }
+  RATING { uuid id PK
+    uuid assignment_id FK
+    rating_direction direction
+    smallint stars }
+  APP_USER { uuid id PK
+    varchar email UK
+    user_role role
+    uuid business_id FK }

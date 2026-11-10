@@ -1,0 +1,29 @@
+classDiagram
+  direction TB
+  class Specification {
+    <<abstract>>
+    +evaluate(ctx) Result
+    +and_(other)
+    +or_(other)
+    +not_()
+  }
+  class EligibilityContext {
+    +user
+    +profile
+    +shift
+    +documents
+    +worker_assignments
+    +occupied_slots
+  }
+  class AndSpecification {
+    +specs: Specification[]
+  }
+  Specification <|-- AndSpecification
+  AndSpecification o-- Specification
+  Specification <|-- HasRequiredSkills
+  Specification <|-- HasValidRequiredDocuments
+  Specification <|-- NoScheduleConflict
+  Specification <|-- CapacityAvailable
+  Specification <|-- WithinAvailability
+  Specification <|-- WithinTravelDistance
+  Specification ..> EligibilityContext

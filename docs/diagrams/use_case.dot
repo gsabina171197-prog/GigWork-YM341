@@ -1,0 +1,32 @@
+digraph UC {
+  graph [rankdir=LR, fontname="Arial", nodesep=0.18, ranksep=1.1, bgcolor=white, label="GigWork – UML Kullanım Durumu Diyagramı", labelloc=t, fontsize=18];
+  node [fontname="Arial", fontsize=12];
+  edge [arrowhead=none, color="#555555"];
+  W [label="Çalışan\n(mobil)", shape=box, style="rounded,filled", fillcolor="#1f3a5f", fontcolor=white, width=1.4];
+  B [label="İşletme\nYöneticisi (web)", shape=box, style="rounded,filled", fillcolor="#1f3a5f", fontcolor=white, width=1.4];
+  A [label="Platform\nYöneticisi (web)", shape=box, style="rounded,filled", fillcolor="#1f3a5f", fontcolor=white, width=1.4];
+  T [label="Zamanlayıcı\n(sistem)", shape=box, style="rounded,filled,dashed", fillcolor="#6b7c93", fontcolor=white, width=1.4];
+  subgraph cluster_sys { label="GigWork Platformu"; style="rounded"; color="#1f3a5f"; fontsize=14;
+    node [shape=ellipse, style=filled, fillcolor="#f2f6fc", color="#5b7db1", width=2.6];
+    u1 [label="Kayıt ol / giriş yap"]; u2 [label="Profil, beceri, müsaitlik yönet"]; u3 [label="Belge yükle"];
+    u4 [label="İş ara ve filtrele"]; u5 [label="Vardiyaya başvur"]; u6 [label="Konumla giriş–çıkış yap"];
+    u7 [label="Kazanç ve ödeme geçmişi gör"]; u8 [label="Yedek teklifi kabul et"]; u9 [label="Karşılıklı puan ver"];
+    u10 [label="Vardiya ilanı aç / düzenle"]; u11 [label="Başvuruları kabul / ret et"]; u12 [label="Çalışma saatini onayla"];
+    u13 [label="Gelmeme kaydı aç"]; u14 [label="Raporları görüntüle"];
+    u15 [label="Hesap ve belge denetimi"]; u16 [label="Ücret kurallarını yönet"]; u17 [label="Şikâyet / uyuşmazlık çöz"]; u18 [label="Platform istatistikleri"];
+    u19 [label="Gelmeme / eksik çıkış taraması"]; u20 [label="Yedek teklif gönder"]; u21 [label="Bildirim gönder"];
+    i1 [label="Uygunluk kontrolü\n(Specification)", fillcolor="#fff7e6", color="#c58b00"];
+    i2 [label="Coğrafi sınır doğrula", fillcolor="#fff7e6", color="#c58b00"];
+    i3 [label="Ücret hesapla\n(Strategy)", fillcolor="#fff7e6", color="#c58b00"];
+  }
+  W -> {u1 u2 u3 u4 u5 u6 u7 u8 u9};
+  B -> {u10 u11 u12 u13 u14};
+  B -> u9; B -> u1;
+  A -> {u15 u16 u17 u18};
+  T -> {u19 u20 u21};
+  edge [style=dashed, arrowhead=vee, color="#c58b00", fontname="Arial", fontsize=10, fontcolor="#8a6100"];
+  u5 -> i1 [label="«include»"]; u11 -> i1 [label="«include»"];
+  u6 -> i2 [label="«include»"]; u12 -> i3 [label="«include»"];
+  u20 -> u13 [label="«extend»"];
+  {rank=same; W; B; A; T}
+}

@@ -1,0 +1,126 @@
+classDiagram
+  direction TB
+  class User {
+    +id: str
+    +email: str
+    +role: Role
+    +status: AccountStatus
+    +business_id: str
+  }
+  class WorkerProfile {
+    +skills: set~str~
+    +availability: AvailabilityWindow[]
+    +home: GeoPoint
+    +max_travel_km
+    +rating() float
+    +reliability() float
+  }
+  class Business {
+    +name
+    +sector
+    +status
+    +rating() float
+    +add_location(loc)
+  }
+  class WorkLocation {
+    +name
+    +city
+    +district
+    +geofence: Geofence
+  }
+  class Document {
+    +doc_type
+    +expires_at: date
+    +status: DocumentStatus
+    +is_valid_on(day) bool
+  }
+  class Shift {
+    +title
+    +category
+    +start_at
+    +end_at
+    +headcount
+    +hourly_rate: Decimal
+    +break_minutes
+    +required_skills
+    +required_documents
+    +publish()
+    +mark_full()
+    +start()
+    +complete()
+    +cancel()
+    +payable_minutes()
+  }
+  class Assignment {
+    +status: AssignmentStatus
+    +approved_minutes
+    +via_backup_offer
+    +accept()
+    +check_in()
+    +check_out()
+    +approve_hours()
+    +dispute()
+    +record_payment()
+    +mark_no_show()
+  }
+  class Attendance {
+    +check_in_at
+    +check_out_at
+    +check_in_distance_m
+    +flags: AttendanceFlag[]
+    +needs_manual_review() bool
+    +worked_minutes()
+  }
+  class EarningsRecord {
+    +line_items: LineItem[]
+    +rule_version
+    +worker_earning()
+    +platform_fee()
+    +business_total()
+  }
+  class LineItem {
+    +type: LineItemType
+    +minutes
+    +rate
+    +amount
+  }
+  class PaymentRecord {
+    +work_date
+    +worker_amount
+    +service_fee
+    +status: PaymentStatus
+    +reference
+    +move_to(status)
+  }
+  class BackupOffer {
+    +score
+    +expires_at
+    +status: OfferStatus
+    +is_expired(now)
+  }
+  class Rating {
+    +direction
+    +stars
+    +criteria
+    +comment
+  }
+  class Notification {
+    +type
+    +message
+    +read
+  }
+  User "1" -- "0..1" WorkerProfile
+  User "0..*" --> "0..1" Business : yönetir
+  Business "1" *-- "1..*" WorkLocation
+  WorkerProfile "1" -- "0..*" Document
+  Business "1" -- "0..*" Shift
+  WorkLocation "1" -- "0..*" Shift
+  Shift "1" -- "0..*" Assignment
+  WorkerProfile "1" -- "0..*" Assignment
+  Assignment *-- "1" Attendance
+  Assignment "1" -- "0..1" EarningsRecord
+  EarningsRecord *-- "1..*" LineItem
+  EarningsRecord "1" -- "1" PaymentRecord
+  Shift "1" -- "0..*" BackupOffer
+  Assignment "1" -- "0..2" Rating
+  User "1" -- "0..*" Notification

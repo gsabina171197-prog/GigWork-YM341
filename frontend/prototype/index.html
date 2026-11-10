@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>GigWork – Arayüz Prototipi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--navy:#14294a;--blue:#2f6fde;--blue-50:#eef4ff;--ink:#1d2433;--mute:#667085;--line:#e4e7ec;--bg:#f5f7fb;--ok:#12805c;--ok-50:#e7f6ef;--warn:#b54708;--warn-50:#fff4e5;--bad:#c0362c;--bad-50:#fdecea}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#dfe4ec;padding:32px}
+  h1.page{font-size:22px;margin:0 0 6px} p.page{color:var(--mute);margin:0 0 24px}
+  .row{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:40px}
+  /* ---------- mobile ---------- */
+  .phone{width:360px;height:740px;background:var(--bg);border-radius:34px;border:10px solid #111;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+  .status{height:26px;background:var(--navy);color:#fff;font-size:11px;display:flex;justify-content:space-between;padding:6px 18px 0}
+  .top{background:var(--navy);color:#fff;padding:10px 18px 16px}
+  .top h2{margin:0;font-size:19px} .top small{opacity:.75}
+  .body{flex:1;overflow:hidden;padding:14px}
+  .tabbar{height:58px;background:#fff;border-top:1px solid var(--line);display:flex}
+  .tabbar div{flex:1;text-align:center;font-size:10.5px;color:var(--mute);padding-top:9px}
+  .tabbar div b{display:block;font-size:17px;margin-bottom:2px} .tabbar .on{color:var(--blue);font-weight:600}
+  .search{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mute);margin-bottom:10px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{font-size:11.5px;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:10px}
+  .card h3{margin:0 0 3px;font-size:15px} .meta{font-size:12px;color:var(--mute);line-height:1.55}
+  .price{font-weight:700;color:var(--ok);font-size:15px}
+  .spread{display:flex;justify-content:space-between;align-items:center}
+  .tag{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--blue-50);color:var(--blue)}
+  .tag.ok{background:var(--ok-50);color:var(--ok)} .tag.warn{background:var(--warn-50);color:var(--warn)} .tag.bad{background:var(--bad-50);color:var(--bad)}
+  .btn{display:block;text-align:center;background:var(--blue);color:#fff;border-radius:12px;padding:12px;font-weight:600;font-size:14px}
+  .btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+  .kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)} .kv:last-child{border:0}
+  .check{list-style:none;padding:0;margin:4px 0 0;font-size:12.5px} .check li{padding:3px 0} .check .y{color:var(--ok)} .check .n{color:var(--bad)}
+  .map{height:220px;border-radius:14px;background:
+      radial-gradient(circle at 50% 52%, rgba(47,111,222,.18) 0 70px, transparent 71px),
+      repeating-linear-gradient(0deg,#e9edf3 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,#e9edf3 0 1px,transparent 1px 34px),#f9fbfd;
+      border:1px solid var(--line);position:relative;margin-bottom:12px}
+  .map .ring{position:absolute;left:50%;top:52%;width:140px;height:140px;margin:-70px 0 0 -70px;border:2px dashed var(--blue);border-radius:50%}
+  .map .pin{position:absolute;left:54%;top:47%;width:16px;height:16px;border-radius:50%;background:var(--ok);border:3px solid #fff;box-shadow:0 0 0 3px rgba(18,128,92,.3)}
+  .map .lbl{position:absolute;left:10px;bottom:10px;font-size:11px;background:#fff;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
+  .big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden} .bar i{display:block;height:100%;background:var(--blue)}
+  .offer{border:2px solid var(--warn);background:var(--warn-50)}
+  /* ---------- web ---------- */
+  .web{width:1280px;height:760px;background:var(--bg);border-radius:12px;overflow:hidden;display:flex;box-shadow:0 18px 40px rgba(0,0,0,.18);border:1px solid #c9d0db}
+  .side{width:220px;background:var(--navy);color:#cdd6e6;padding:20px 14px;font-size:13.5px}
+  .side .logo{color:#fff;font-weight:800;font-size:20px;margin-bottom:22px} .side .logo span{color:#7fb0ff}
+  .side div.i{padding:9px 12px;border-radius:8px;margin-bottom:3px} .side div.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+  .main{flex:1;padding:22px 26px;overflow:hidden}
+  .main h2{margin:0;font-size:21px} .crumb{font-size:12.5px;color:var(--mute);margin:3px 0 18px}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .kpi small{color:var(--mute);font-size:12px} .kpi b{display:block;font-size:22px;margin-top:4px}
+  .kpi em{font-style:normal;font-size:11.5px;color:var(--ok)}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:8px 8px;border-bottom:1px solid var(--line)}
+  td{padding:9px 8px;border-bottom:1px solid #f0f2f5}
+  .b{display:inline-block;padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;background:var(--blue);color:#fff;margin-right:4px}
+  .b.g{background:#fff;color:var(--ink);border:1px solid var(--line)} .b.r{background:var(--bad-50);color:var(--bad)}
+  .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+  .chart{display:flex;align-items:flex-end;gap:14px;height:170px;padding:10px 6px 0;border-bottom:1px solid var(--line)}
+  .chart div{flex:1;background:var(--blue);border-radius:6px 6px 0 0;position:relative}
+  .chart div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+  .chart div.f{background:#9ec0f5}
+  .alert{background:var(--warn-50);border:1px solid #f5c98a;color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  .note{font-size:11.5px;color:var(--mute);margin-top:8px}
+  .shot{}
+</style>
+</head>
+<body>
+<h1 class="page">GigWork – Arayüz Prototipi (yüksek doğruluklu taslak)</h1>
+<p class="page">Çalışan mobil uygulaması ve işletme / platform yöneticisi web paneli. Veriler seed.py'deki temsili demo verileridir.</p>
+
+<div class="row">
+<!-- M1: iş arama -->
+<div class="phone shot" id="m-search">
+  <div class="status"><span>09:41</span><span>●●● 4G</span></div>
+  <div class="top"><small>Merhaba Ali 👋</small><h2>İş Ara</h2></div>
+  <div class="body">
+    <div class="search">🔎  Kategori, işletme veya beceri ara…</div>
+    <div class="chips"><span class="chip on">İstanbul</span><span class="chip on">Bu hafta</span><span class="chip">≥ 250 TL/sa</span><span class="chip">Gece</span><span class="chip">≤ 10 km</span><span class="chip">★ 4+</span></div>
+    <div class="card"><div class="spread"><h3>Etkinlik karşılama</h3><span class="tag">Etkinlik</span></div>
+      <div class="meta">EtkinlikPro Organizasyon · ★ 4.6<br>Cmt 14 Kas · 17:00–23:00 · Beşiktaş · 1.2 km</div>
+      <div class="spread" style="margin-top:6px"><span class="price">260 TL/sa</span><span class="meta">Tahmini <b>2.340 TL</b> · 2/4 boş</span></div></div>
+    <div class="card"><div class="spread"><h3>Fuar görevlisi</h3><span class="tag">Etkinlik</span></div>
+      <div class="meta">EtkinlikPro Organizasyon · ★ 4.6<br>Çar 11 Kas · 09:00–18:00 · Bakırköy · 9.8 km</div>
+      <div class="spread" style="margin-top:6px"><span class="price">250 TL/sa</span><span class="meta">Tahmini <b>2.000 TL</b> · 5/8 boş</span></div></div>
+    <div class="card"><div class="spread"><h3>Mağaza sayımı</h3><span class="tag warn">Gece</span></div>
+      <div class="meta">HızlıDepo Lojistik · ★ 4.2<br>Çar 11 Kas · 22:00–06:00 · Levent · 4.1 km</div>
+      <div class="spread" style="margin-top:6px"><span class="price">300 TL/sa</span><span class="meta">Tahmini <b>3.000 TL</b> · 7/10 boş</span></div></div>
+  </div>
+  <div class="tabbar"><div class="on"><b>⌕</b>İş Ara</div><div><b>▦</b>Vardiyalarım</div><div><b>₺</b>Kazanç</div><div><b>🔔</b>Bildirim</div><div><b>☺</b>Profil</div></div>
+</div>
+
+<!-- M2: ilan detayı + uygunluk -->
+<div class="phone shot" id="m-detail">
+  <div class="status"><span>09:42</span><span>●●● 4G</span></div>
+  <div class="top"><small>← Geri</small><h2>Mağaza sayımı</h2></div>
+  <div class="body">
+    <div class="card"><div class="meta">HızlıDepo Lojistik · Levent Mağaza<br>Çar 11 Kas 22:00 → Per 12 Kas 06:00 · mola yok</div></div>
+    <div class="card"><b style="font-size:13px">Tahmini kazanç</b>
+      <div class="kv"><span>Temel ücret 8 sa × 300 TL</span><b>2.400,00</b></div>
+      <div class="kv"><span>Gece farkı %25 · 8 sa</span><b>600,00</b></div>
+      <div class="kv"><span>Toplam (tahmini)</span><b class="price">3.000,00 TL</b></div>
+      <div class="note">Kesin ücret, işletmenin onayladığı süre üzerinden hesaplanır.</div></div>
+    <div class="card"><b style="font-size:13px">Başvuru uygunluğu</b>
+      <ul class="check"><li class="y">✔ Beceri: sayım</li><li class="y">✔ Belge: KİMLİK (onaylı, geçerli)</li><li class="y">✔ Saat çakışması yok</li><li class="y">✔ Kontenjan: 7 boş yer</li><li class="y">✔ Müsaitlik aralığınızda</li></ul></div>
+    <div class="btn">Başvur</div>
+  </div>
+  <div class="tabbar"><div class="on"><b>⌕</b>İş Ara</div><div><b>▦</b>Vardiyalarım</div><div><b>₺</b>Kazanç</div><div><b>🔔</b>Bildirim</div><div><b>☺</b>Profil</div></div>
+</div>
+
+<!-- M3: konumla giriş -->
+<div class="phone shot" id="m-checkin">
+  <div class="status"><span>08:52</span><span>●●● 4G</span></div>
+  <div class="top"><small>Bugünkü vardiya</small><h2>Fuar görevlisi</h2></div>
+  <div class="body">
+    <div class="map"><div class="ring"></div><div class="pin"></div><div class="lbl">📍 Fuar Alanı · sınır 300 m · uzaklık 55 m</div></div>
+    <div class="card"><div class="spread"><b style="font-size:14px">Konum doğrulandı</b><span class="tag ok">Sınır içinde</span></div>
+      <div class="meta">GPS doğruluğu ±8 m · Planlanan başlangıç 09:00<br>Giriş en erken 08:30'da açılır.</div></div>
+    <div class="btn">Girişi Kaydet (Check-in)</div>
+    <div style="height:10px"></div>
+    <div class="btn ghost">Sorun bildir</div>
+    <div class="note" style="text-align:center">Konum doğrulaması tek başına ücret onayı değildir; saatler işletme tarafından onaylanır.</div>
+  </div>
+  <div class="tabbar"><div><b>⌕</b>İş Ara</div><div class="on"><b>▦</b>Vardiyalarım</div><div><b>₺</b>Kazanç</div><div><b>🔔</b>Bildirim</div><div><b>☺</b>Profil</div></div>
+</div>
+
+<!-- M4: kazanç + yedek teklif -->
+<div class="phone shot" id="m-earnings">
+  <div class="status"><span>18:20</span><span>●●● 4G</span></div>
+  <div class="top"><small>Kazançlarım</small><h2>Kasım 2026</h2></div>
+  <div class="body">
+    <div class="card"><div class="meta">Bu ay ödenen</div><div class="big">4.340,00 TL</div>
+      <div class="spread meta"><span>Onay bekleyen: 6,0 saat</span><span>2 vardiya</span></div></div>
+    <div class="card offer"><div class="spread"><b style="font-size:14px">⚡ Acil yedek teklifi</b><span class="tag warn">12:41 kaldı</span></div>
+      <div class="meta">Etkinlik karşılama · bugün 17:30–23:00 · 260 TL/sa</div>
+      <div class="spread" style="margin-top:8px;gap:8px"><span class="btn" style="flex:1;padding:9px">Kabul et</span><span class="btn ghost" style="flex:1;padding:9px">Reddet</span></div></div>
+    <div class="card"><b style="font-size:13px">Günlük ödeme geçmişi</b>
+      <div class="kv"><span>11 Kas · Fuar görevlisi<br><span class="meta">8,0 sa · SIM-3F9A21</span></span><span><b>2.000,00</b><br><span class="tag ok">Ödendi</span></span></div>
+      <div class="kv"><span>09 Kas · Depo paketleme<br><span class="meta">7,5 sa · SIM-77C0D4</span></span><span><b>1.650,00</b><br><span class="tag ok">Ödendi</span></span></div>
+      <div class="kv"><span>08 Kas · Etkinlik karşılama<br><span class="meta">2,6 sa · SIM-A01B9E</span></span><span><b>690,00</b><br><span class="tag">İşleniyor</span></span></div></div>
+  </div>
+  <div class="tabbar"><div><b>⌕</b>İş Ara</div><div><b>▦</b>Vardiyalarım</div><div class="on"><b>₺</b>Kazanç</div><div><b>🔔</b>Bildirim</div><div><b>☺</b>Profil</div></div>
+</div>
+</div>
+
+<!-- W1: işletme paneli -->
+<div class="row"><div class="web shot" id="w-dashboard">
+  <div class="side"><div class="logo">Gig<span>Work</span></div>
+    <div class="i on">▦  Genel Bakış</div><div class="i">＋ Vardiya İlanları</div><div class="i">👥 Başvurular</div><div class="i">⏱ Saat Onayı <b style="float:right;background:#e5484d;color:#fff;border-radius:99px;padding:0 7px;font-size:11px">3</b></div><div class="i">₺ Maliyet & Hizmet Bedeli</div><div class="i">★ Değerlendirmeler</div><div class="i">⚙ Konumlar</div></div>
+  <div class="main"><h2>EtkinlikPro Organizasyon</h2><div class="crumb">İşletme paneli · 9–15 Kasım 2026</div>
+    <div class="kpis">
+      <div class="kpi"><small>Açık vardiya</small><b>4</b><em>2 ilan doldu</em></div>
+      <div class="kpi"><small>Karşılanma oranı</small><b>%92</b><em>▲ %6 geçen hafta</em></div>
+      <div class="kpi"><small>Onaylı saat</small><b>184,5</b><em>23 çalışan</em></div>
+      <div class="kpi"><small>Gelmeme</small><b>2</b><em>2'si yedekle dolduruldu</em></div>
+      <div class="kpi"><small>Personel + hizmet bedeli</small><b>50.235 TL</b><em>hizmet bedeli 3.690 TL</em></div></div>
+    <div class="grid2">
+      <div class="panel"><b>Yaklaşan vardiyalar</b>
+        <table><tr><th>İlan</th><th>Tarih / saat</th><th>Kontenjan</th><th>Durum</th><th></th></tr>
+          <tr><td><b>Fuar görevlisi</b><br><span class="meta">Fuar Alanı</span></td><td>Çar 11 Kas · 09–18</td><td>8 / 8</td><td><span class="tag ok">FULL</span></td><td><span class="b g">Detay</span></td></tr>
+          <tr><td><b>Etkinlik karşılama</b><br><span class="meta">Etkinlik Salonu</span></td><td>Cmt 14 Kas · 17–23</td><td>2 / 4</td><td><span class="tag">OPEN</span></td><td><span class="b">Başvurular (5)</span></td></tr>
+          <tr><td><b>Gala görevlisi</b><br><span class="meta">Etkinlik Salonu</span></td><td>Cmt 14 Kas · 16–23</td><td>5 / 5</td><td><span class="tag ok">FULL</span></td><td><span class="b g">Detay</span></td></tr>
+          <tr><td><b>Kongre kayıt masası</b><br><span class="meta">Fuar Alanı</span></td><td>Paz 15 Kas · 08–14</td><td>0 / 3</td><td><span class="tag warn">DRAFT</span></td><td><span class="b">Yayımla</span></td></tr></table></div>
+      <div class="panel"><b>Günlük personel maliyeti (TL)</b>
+        <div class="chart"><div style="height:30%"><span>Pzt</span></div><div style="height:45%"><span>Sal</span></div><div style="height:92%"><span>Çar</span></div><div style="height:20%"><span>Per</span></div><div style="height:35%"><span>Cum</span></div><div class="f" style="height:80%"><span>Cmt</span></div><div class="f" style="height:25%"><span>Paz</span></div></div>
+        <div class="note" style="margin-top:26px">Açık mavi: planlanan (henüz onaylanmamış) vardiyalar.</div></div>
+    </div></div></div></div>
+
+<!-- W2: saat onayı -->
+<div class="row"><div class="web shot" id="w-approval">
+  <div class="side"><div class="logo">Gig<span>Work</span></div>
+    <div class="i">▦  Genel Bakış</div><div class="i">＋ Vardiya İlanları</div><div class="i">👥 Başvurular</div><div class="i on">⏱ Saat Onayı</div><div class="i">₺ Maliyet & Hizmet Bedeli</div><div class="i">★ Değerlendirmeler</div><div class="i">⚙ Konumlar</div></div>
+  <div class="main"><h2>Çalışma Saati Onayı</h2><div class="crumb">Fuar görevlisi · Çar 11 Kas 09:00–18:00 · mola 60 dk · 250 TL/sa</div>
+    <div class="alert">⚠ 1 kayıt manuel inceleme gerektiriyor (coğrafi sınır dışı giriş). Onay için açıklama zorunludur.</div>
+    <div class="panel"><table>
+      <tr><th>Çalışan</th><th>Giriş</th><th>Çıkış</th><th>Uyarılar</th><th>Önerilen süre</th><th>Onaylanacak</th><th>Ücret (tahmini)</th><th></th></tr>
+      <tr><td><b>Ali Yılmaz</b><br><span class="meta">★ 4.8 · 22 vardiya</span></td><td>08:50 · 55 m</td><td>18:02 · 40 m</td><td><span class="tag ok">Yok</span></td><td>8 sa 00 dk</td><td>480 dk</td><td>2.000,00</td><td><span class="b">Onayla</span><span class="b r">Uyuşmazlık</span></td></tr>
+      <tr><td><b>Selin Aydın</b><br><span class="meta">★ 4.5 · 9 vardiya</span></td><td>09:25 · 1,8 km</td><td>17:00 · 60 m</td><td><span class="tag bad">Sınır dışı</span> <span class="tag warn">Geç</span> <span class="tag warn">Erken</span></td><td>6 sa 35 dk</td><td>420 dk</td><td>1.750,00</td><td><span class="b g">İncele</span></td></tr>
+      <tr><td><b>Emre Koç</b><br><span class="meta">★ 4.9 · 31 vardiya</span></td><td>08:57 · 20 m</td><td>18:00 · 25 m</td><td><span class="tag ok">Yok</span></td><td>8 sa 00 dk</td><td>480 dk</td><td>2.000,00</td><td><span class="b">Onayla</span><span class="b r">Uyuşmazlık</span></td></tr>
+    </table>
+    <div class="note">Onay → HoursApproved olayı → kazanç hesaplanır (EarningsCalculated) → günlük ödeme kaydı oluşur (PaymentRecordCreated). Hizmet bedeli: 20 TL/saat.</div></div>
+  </div></div></div>
+
+<!-- W3: platform yöneticisi -->
+<div class="row"><div class="web shot" id="w-admin">
+  <div class="side"><div class="logo">Gig<span>Work</span> <small style="font-size:11px;color:#9fb3d4">ADMIN</small></div>
+    <div class="i on">▦  Platform Özeti</div><div class="i">🏢 İşletme Denetimi <b style="float:right;background:#e5484d;color:#fff;border-radius:99px;padding:0 7px;font-size:11px">2</b></div><div class="i">📄 Belge Onayı <b style="float:right;background:#e5484d;color:#fff;border-radius:99px;padding:0 7px;font-size:11px">7</b></div><div class="i">⚖ Şikâyet / Uyuşmazlık</div><div class="i">₺ Ücret Kuralları</div><div class="i">📜 İşlem Kayıtları</div></div>
+  <div class="main"><h2>Platform Özeti</h2><div class="crumb">Kasım 2026</div>
+    <div class="kpis"><div class="kpi"><small>Aktif çalışan</small><b>1.284</b></div><div class="kpi"><small>Aktif işletme</small><b>63</b></div><div class="kpi"><small>Onaylı saat</small><b>9.812</b></div><div class="kpi"><small>Brüt personel ödemesi</small><b>2,41 M TL</b></div><div class="kpi"><small>Platform geliri</small><b>196.240 TL</b></div></div>
+    <div class="grid2">
+      <div class="panel"><b>Bekleyen belge onayları</b><table><tr><th>Çalışan</th><th>Belge</th><th>Geçerlilik</th><th></th></tr>
+        <tr><td>Can Öztürk</td><td>FORKLIFT_EHLIYETI</td><td>10.11.2027</td><td><span class="b">Onayla</span><span class="b r">Reddet</span></td></tr>
+        <tr><td>Elif Şahin</td><td>HIJYEN_BELGESI</td><td>20.11.2026 <span class="tag warn">yakında</span></td><td><span class="b">Onayla</span><span class="b r">Reddet</span></td></tr>
+        <tr><td>Deniz Kurt</td><td>KIMLIK</td><td>—</td><td><span class="b">Onayla</span><span class="b r">Reddet</span></td></tr></table></div>
+      <div class="panel"><b>Ücret kuralları · sürüm 2026.1</b>
+        <div class="kv"><span>Platform hizmet bedeli</span><b>20 TL / saat</b></div>
+        <div class="kv"><span>Gece farkı (22:00–06:00)</span><b>%25</b></div>
+        <div class="kv"><span>Hafta sonu farkı (Cmt–Paz)</span><b>%50</b></div>
+        <div class="kv"><span>Primler birikir mi?</span><b>Hayır – yüksek olan</b></div>
+        <div style="margin-top:10px"><span class="b">Yeni sürüm oluştur</span></div>
+        <div class="note">Geçmiş kazanç kayıtları hesaplandıkları kural sürümünü saklar.</div></div></div>
+  </div></div></div>
+</body>
+</html>

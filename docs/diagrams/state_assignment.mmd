@@ -1,0 +1,19 @@
+stateDiagram-v2
+  direction TB
+  [*] --> APPLIED: başvuru (Specification ✓)
+  APPLIED --> ACCEPTED: işletme kabul
+  APPLIED --> REJECTED: ret / kontenjan doldu
+  APPLIED --> WITHDRAWN: çalışan geri çeker
+  ACCEPTED --> CHECKED_IN: konumla giriş
+  ACCEPTED --> CANCELLED: iptal → yedek süreci
+  ACCEPTED --> NO_SHOW: gelmeme → yedek süreci
+  CHECKED_IN --> COMPLETED: çıkış / ShiftCompleted
+  COMPLETED --> HOURS_APPROVED: saat onayı / HoursApproved
+  COMPLETED --> DISPUTED: uyuşmazlık
+  DISPUTED --> HOURS_APPROVED: platform kararı
+  HOURS_APPROVED --> PAYMENT_RECORDED: EarningsCalculated → PaymentRecordCreated
+  PAYMENT_RECORDED --> [*]
+  REJECTED --> [*]
+  WITHDRAWN --> [*]
+  CANCELLED --> [*]
+  NO_SHOW --> [*]

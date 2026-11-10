@@ -1,0 +1,24 @@
+gantt
+  title GigWork – 12 haftalık proje planı (2026 Güz)
+  dateFormat  YYYY-MM-DD
+  axisFormat  %d.%m
+  todayMarker off
+  section Faz 1 Analiz
+  Gereksinim analizi, senaryolar     :done, a1, 2026-10-05, 10d
+  Kullanım durumu diyagramı          :done, a2, 2026-10-12, 6d
+  section Faz 2 Tasarım
+  Mimari ve ADR kararları            :done, t1, 2026-10-19, 7d
+  Sınıf, sıra, durum diyagramları    :done, t2, 2026-10-19, 10d
+  ER diyagramı ve DB şeması          :done, t3, 2026-10-22, 8d
+  Arayüz taslakları                  :done, t4, 2026-10-26, 6d
+  section Faz 3 Geliştirme
+  Domain çekirdeği ve olay altyapısı :active, g1, 2026-11-02, 10d
+  Kimlik, profil, belge (A,D,N)      :active, g2, 2026-11-02, 14d
+  İlan, arama, başvuru, yedek (B,C,E,K) :active, g3, 2026-11-02, 18d
+  Giriş–çıkış, ücret, ödeme (G,H,I,J,M) :active, g4, 2026-11-04, 18d
+  section Faz 4 Entegrasyon ve Test
+  API entegrasyonu ve CI             :e1, 2026-11-20, 8d
+  Senaryo, eşzamanlılık, güvenlik testleri :e2, 2026-11-23, 10d
+  section Faz 5 Teslim
+  Rapor, kullanım kılavuzu           :f1, 2026-12-03, 10d
+  Sunum ve demo                      :milestone, f2, 2026-12-18, 1d

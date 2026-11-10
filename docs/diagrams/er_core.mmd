@@ -1,0 +1,54 @@
+erDiagram
+  BUSINESS ||--|{ WORK_LOCATION : "sahiptir"
+  BUSINESS ||--o{ APP_USER : "yönetir"
+  BUSINESS ||--o{ SHIFT : "yayımlar"
+  WORK_LOCATION ||--o{ SHIFT : "yer"
+  APP_USER ||--o| WORKER_PROFILE : "profil"
+  WORKER_PROFILE ||--o{ WORKER_SKILL : ""
+  SKILL ||--o{ WORKER_SKILL : ""
+  SHIFT ||--o{ SHIFT_REQUIRED_SKILL : ""
+  SKILL ||--o{ SHIFT_REQUIRED_SKILL : ""
+  WORKER_PROFILE ||--o{ WORKER_DOCUMENT : "yükler"
+  DOCUMENT_TYPE ||--o{ WORKER_DOCUMENT : ""
+  SHIFT ||--o{ SHIFT_REQUIRED_DOCUMENT : ""
+  WORKER_PROFILE ||--o{ WORKER_AVAILABILITY : ""
+  SHIFT ||--o{ ASSIGNMENT : "başvuru/atama"
+  WORKER_PROFILE ||--o{ ASSIGNMENT : ""
+  BUSINESS { uuid id PK
+    varchar name
+    account_status status }
+  WORK_LOCATION { uuid id PK
+    uuid business_id FK
+    numeric lat
+    numeric lng
+    int radius_m }
+  APP_USER { uuid id PK
+    varchar email UK
+    user_role role
+    uuid business_id FK }
+  WORKER_PROFILE { uuid user_id PK,FK
+    numeric home_lat
+    numeric home_lng
+    int rating_sum
+    int no_show_count }
+  WORKER_DOCUMENT { uuid id PK
+    uuid worker_id FK
+    varchar doc_type FK
+    date expires_at
+    document_status status }
+  SHIFT { uuid id PK
+    uuid business_id FK
+    uuid location_id FK
+    timestamptz start_at
+    timestamptz end_at
+    smallint headcount
+    numeric hourly_rate
+    shift_status status }
+  ASSIGNMENT { uuid id PK
+    uuid shift_id FK
+    uuid worker_id FK
+    assignment_status status
+    tstzrange work_period "EXCLUDE overlap"
+    timestamptz check_in_at
+    timestamptz check_out_at
+    int approved_minutes }

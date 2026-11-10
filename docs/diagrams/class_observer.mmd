@@ -1,0 +1,30 @@
+classDiagram
+  direction TB
+  class EventBus {
+    +log: DomainEvent[]
+    +subscribe(type, handler)
+    +publish(event)
+  }
+  class DomainEvent {
+    <<abstract>>
+    +event_id
+    +occurred_at
+  }
+  class PayrollService {
+    +on_hours_approved(e)
+    +on_earnings_calculated(e)
+  }
+  class BackupService {
+    +open_backup_search()
+  }
+  class NotificationService {
+    +_notify()
+  }
+  EventBus o-- PayrollService : abone
+  EventBus o-- BackupService : abone
+  EventBus o-- NotificationService : abone
+  EventBus ..> DomainEvent
+  DomainEvent <|-- ShiftCompleted
+  DomainEvent <|-- EarningsCalculated
+  DomainEvent <|-- PaymentRecordCreated
+  DomainEvent <|-- NoShowRecorded
