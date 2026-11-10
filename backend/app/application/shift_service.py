@@ -6,7 +6,7 @@ from datetime import date, datetime, time
 from decimal import Decimal
 
 from ..domain.entities import Shift, User
-from ..domain.enums import AccountStatus, AssignmentStatus, LineItemType, Role, ShiftStatus
+from ..domain.enums import AccountStatus, AssignmentStatus, LineItemType, ShiftStatus
 from ..domain.errors import ValidationError
 from ..domain.events import AssignmentCancelled, ShiftCancelled, ShiftPublished, ShiftUpdated
 from ..domain.geo import GeoPoint, haversine_m

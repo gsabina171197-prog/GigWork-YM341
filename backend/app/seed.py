@@ -5,7 +5,6 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 from .container import Container
-from .domain.entities import AvailabilityWindow
 from .domain.geo import GeoPoint
 
 PASSWORD = "Demo12345!"

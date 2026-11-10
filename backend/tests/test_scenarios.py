@@ -31,7 +31,7 @@ def accepted(world, worker_name, shift_title):
 # --------------------------------------------------------------------------- #
 def test_scenario1_personnel_need_five_attendants(world):
     """Etkinlik işletmesi Cumartesi 16–23 için 5 görevli ilanı açar, seçim yapar."""
-    c, biz, admin = world["c"], world["businesses"][0], world["admin"]
+    c, biz = world["c"], world["businesses"][0]
     salon = world["locations"][1]
     sat = datetime(2026, 11, 14)
     s = c.shifts.create_shift(biz, biz.business_id, location_id=salon.id, title="Gala görevlisi",
@@ -386,7 +386,9 @@ def test_concurrent_backup_acceptance_assigns_exactly_one_worker(world):
             results.append("conflict")
 
     threads = [threading.Thread(target=try_accept, args=(o,)) for o in offers]
-    for t in threads: t.start()
-    for t in threads: t.join()
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
     assert results.count("ok") == 1 and results.count("conflict") == len(offers) - 1
     assert c.store.occupied_slots(s.id) == 1
