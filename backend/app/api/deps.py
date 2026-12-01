@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import dataclasses
+import os
 from datetime import date, datetime, time
 from decimal import Decimal
 from enum import Enum
-from functools import lru_cache
 
 from fastapi import Depends, Header, HTTPException, status
 
@@ -14,15 +14,32 @@ from ..domain.entities import Assignment, Shift, User
 from ..domain.enums import AccountStatus
 from ..security import InvalidToken, decode_token
 
+_STATE: dict[str, Container] = {}
 
-@lru_cache
-def get_container() -> Container:
+
+def new_container() -> Container:
+    """Uygulama kapsayıcısını oluşturur; GIGWORK_SEED=1 ise demo verisi (geçmiş vardiyalar dahil) yüklenir."""
     c = build_container()
-    import os
     if os.environ.get("GIGWORK_SEED", "1") == "1":
-        from ..seed import seed
-        seed(c)
+        from ..seed import seed, seed_demo_timeline, seed_history
+        seed_demo_timeline(c, seed_history(c, seed(c)))
     return c
+
+
+def get_container() -> Container:
+    if "c" not in _STATE:
+        _STATE["c"] = new_container()
+    return _STATE["c"]
+
+
+def reset_container() -> Container:
+    _STATE["c"] = new_container()
+    return _STATE["c"]
+
+
+def demo_enabled() -> bool:
+    """Demo uç noktaları (saat kontrolü, sıfırlama) yalnızca GIGWORK_DEMO=1 iken açıktır. Üretimde 0 yapılmalıdır."""
+    return os.environ.get("GIGWORK_DEMO", "1") == "1"
 
 
 def current_user(authorization: str = Header(default=""), c: Container = Depends(get_container)) -> User:

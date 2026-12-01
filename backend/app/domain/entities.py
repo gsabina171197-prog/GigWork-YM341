@@ -7,12 +7,26 @@ from datetime import date, datetime, time
 from decimal import Decimal
 
 from .enums import (
-    AccountStatus, AssignmentStatus, AttendanceFlag, ComplaintStatus, DocumentStatus,
-    LineItemType, OfferStatus, PaymentStatus, RatingDirection, Role, ShiftStatus,
+    AccountStatus,
+    AssignmentStatus,
+    AttendanceFlag,
+    ComplaintStatus,
+    DocumentStatus,
+    LineItemType,
+    OfferStatus,
+    PaymentStatus,
+    RatingDirection,
+    Role,
+    ShiftStatus,
 )
 from .geo import Geofence, GeoPoint
 from .states import (
-    ASSIGNMENT_STATES, SHIFT_STATES, Applied, AssignmentState, Draft, ShiftState,
+    ASSIGNMENT_STATES,
+    SHIFT_STATES,
+    Applied,
+    AssignmentState,
+    Draft,
+    ShiftState,
 )
 
 

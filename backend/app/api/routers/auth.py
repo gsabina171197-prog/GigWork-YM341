@@ -5,7 +5,13 @@ from ...domain.entities import AvailabilityWindow
 from ...domain.geo import GeoPoint
 from ..deps import current_user, get_container, plain
 from ..schemas import (
-    BusinessRegisterIn, DocumentIn, LocationIn, LoginIn, ReviewIn, TokenOut, WorkerRegisterIn,
+    BusinessRegisterIn,
+    DocumentIn,
+    LocationIn,
+    LoginIn,
+    ReviewIn,
+    TokenOut,
+    WorkerRegisterIn,
 )
 
 router = APIRouter(tags=["Kimlik ve Profil"])

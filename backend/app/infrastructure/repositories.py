@@ -14,8 +14,18 @@ from datetime import datetime
 from typing import Callable, Generic, Iterable, Protocol, TypeVar
 
 from ..domain.entities import (
-    Assignment, BackupOffer, Business, Complaint, Document, EarningsRecord, Notification,
-    PaymentRecord, Rating, Shift, User, WorkerProfile,
+    Assignment,
+    BackupOffer,
+    Business,
+    Complaint,
+    Document,
+    EarningsRecord,
+    Notification,
+    PaymentRecord,
+    Rating,
+    Shift,
+    User,
+    WorkerProfile,
 )
 from ..domain.errors import NotFound
 

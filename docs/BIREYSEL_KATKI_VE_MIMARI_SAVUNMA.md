@@ -1,35 +1,32 @@
-# Sabina Gasimova — bireysel teknik katkı ve mimari savunma
+# Sabina Gasimova — teknik katkı ve mimari savunma
 
-**Tek kişilik proje olarak sunulur.** Ortak çalışma başlangıcından kalan başka kişilerin geçmiş katkılarına dair bu arşivde kanıt yer almamaktadır; bu dosya arşivde görünen teknik kapsamı açıklar, olmayan commit sahipliği iddia etmez.
+**Tek kişilik proje.** Proje grup çalışması olarak başlamış, dönem içinde tek kişilik projeye dönüşmüştür. Geliştirmede yapay zekâ asistanından destek alınmıştır (rapor Bölüm 7.8). Bu dosya depodaki teknik kapsamı ve savunmada açıklanacak kararları özetler; GitHub'da gerçekleşmemiş commit/PR/review geçmişi iddia etmez.
 
-## Dosya odaklı beş iş paketi
+## İş paketleri ve dosyalar
 
-1. **İP-1 — Analiz, çekirdek ve UML:** `app/domain/states.py`, `entities.py`, `events.py`, `infrastructure/event_bus.py`, `container.py`, `docs/adr/`. Domain iş kuralları arayüzden bağımsız tutulur.
-2. **İP-2 — Kullanıcı ve güvenlik:** `security.py`, `application/account_service.py`, `api/deps.py`, `application/reporting_service.py`. RBAC/tenant ayrımı ve token imzası.
-3. **İP-3 — Vardiya, başvuru, yedek:** `application/shift_service.py`, `application/application_service.py`, `domain/specifications.py`, `application/backup_service.py`. Filtreleme, uyumluluk, kontenjan ve kilit.
-4. **İP-4 — Yoklama, ödeme, rapor:** `application/attendance_service.py`, `domain/geo.py`, `domain/pricing.py`, `application/payroll_service.py`. Onaylı sürenin ücret zincirini başlatması; gece/hafta sonu primi.
-5. **İP-5 — Entegrasyon ve doğrulama:** `backend/tests/` (68 test), `docs/diagrams/`, `.github/workflows/ci.yml`, `frontend/prototype/`, rapor. GitHub CI dosyası tanımlı, platformda çalıştığı henüz kanıtlı değil.
+| İP | Kapsam | Ana dosyalar |
+|---|---|---|
+| İP-1 | Analiz, domain çekirdeği, State, olay altyapısı, bildirim, UML | `domain/states.py`, `entities.py`, `events.py`, `infrastructure/event_bus.py`, `application/notification_service.py`, `container.py`, `docs/adr/`, `docs/diagrams/` |
+| İP-2 | Kimlik, güvenlik, RBAC, belge, platform yönetimi | `security.py`, `application/base.py`, `account_service.py`, `reporting_service.py` (AdminService), `api/routers/auth.py`, `admin.py` |
+| İP-3 | İlan, arama, başvuru, Specification, yedek çalışan, DB şeması | `application/shift_service.py`, `application_service.py`, `backup_service.py`, `domain/specifications.py`, `db/schema.sql` |
+| İP-4 | Giriş–çıkış, Strategy ücret, ödeme, puanlama, rapor | `application/attendance_service.py`, `payroll_service.py`, `rating_service.py`, `domain/geo.py`, `domain/pricing.py` |
+| İP-5 | Web arayüzü, demo saati, entegrasyon, test, CI | `frontend/web/`, `api/routers/demo.py`, `backend/tests/`, `.github/workflows/ci.yml` |
 
-## Dört mimari karar, alternatif ve gerekçe
+## Dört mimari karar (alternatif → gerekçe)
 
-- **ADR-0001:** Mikroservis yerine modüler monolit: yerel geliştirme ve dağıtım maliyetini azaltır, domain/uygulama/altyapı ayrımı korunur. Servisleşme ileride outbox-kuyruk ile mümkün.
-- **ADR-0002:** Check-out ücret hesaplamaz. `ShiftCompleted` bir iş akışı olayıdır; `HoursApproved` olmadan `EarningsCalculated` üretilmez, manuel incelemeye olanak tanır.
-- **ADR-0003:** Aynı boş kontenjanın eşzamanlı kabulü için bellek içi `RLock` kullanılır; SQL şemasında kısmi eşsiz indeks alternatif güvence olarak tasarlanmıştır, **çalışan DB adapteri yoktur**.
-- **ADR-0004:** Ücrette Strategy + sürümlü `PayRuleConfig`, yeni prim kuralı için hesaplayıcıyı değiştirme gereksinimini azaltır.
+- **ADR-0001 Modüler monolit + olaylar:** Mikroservis yerine tek dağıtım birimi; tek geliştirici ve tek veritabanı için düşük işletim maliyeti. Olay sözleşmeleri sayesinde ileride outbox + kuyrukla servisleşme mümkün.
+- **ADR-0002 Check-out ücret üretmez:** `ShiftCompleted` yalnızca iş akışı olayıdır; ücret `HoursApproved` ile başlar. GPS hatası ücrete otomatik yansımaz, uyarılı kayıtlar açıklamasız onaylanamaz.
+- **ADR-0003 Tek kontenjan → tek çalışan:** Uygulamada `RLock` ile kritik bölge ve kontenjanın yeniden sayılması; şemada kısmi unique index ikinci güvence olarak tasarlandı (çalışan DB adaptörü henüz yok).
+- **ADR-0004 Strategy + sürümlü ücret kuralı:** Her ücret kalemi ayrı strateji; yeni prim hesaplayıcıyı değiştirmeden eklenir; geçmiş kayıtlar kendi kural sürümünü saklar.
 
-## Savunmada gösterilecek kritik kod
+## Savunmada gösterilecekler
 
-- **State:** `Assignment.accept()` işlevi durum sınıfına devreder; geçersiz geçiş `InvalidStateTransition` ile 409 olur.
-- **Specification:** uygunluk kuralları birleşir; tek başarısız kural yerine neden listesi dönebilir.
-- **Observer:** `EventBus.publish` kuyrukla dinleyicileri tetikler; ödeme ve bildirim aboneleri ayrıdır.
-- **Strategy:** `PayCalculator` temel, gece ve hafta sonu kalemlerini farklı nesnelerden üretir.
-- **RBAC:** `require_business` işverenler arası veri ayrımı sağlar.
-- **Test:** `pytest -k scenario2 -v` ile checkout sonrası kazanç oluşmadığını, saat onayı sonrası oluştuğunu göster.
+- **State:** `Assignment.check_in()` mevcut durum nesnesine devreder; geçersiz geçiş → 409.
+- **Specification:** `application_eligibility()` tüm ret nedenlerini döndürür; arayüzde ilan detayında listelenir.
+- **Observer:** `EventBus.publish` kuyrukla abonelere dağıtır; ödeme, yedek ve bildirim aboneleri birbirinden bağımsız.
+- **Strategy:** `PayCalculator` temel / gece / hafta sonu / hizmet bedeli kalemlerini ayrı nesnelerden üretir.
+- **Canlı:** `docs/demo-senaryosu.md` akışı (arayüzde) ve `pytest -k scenario2 -v` (terminalde).
 
-## Açık sınırlamalar
+## Açık sınırlılıklar
 
-- Demo saklama in-memory'dir, kapatılınca veri kaybolur; `db/schema.sql` yalnız hedef veritabanı şemasıdır.
-- Varsayılan secret ve demo hesapları yalnız yerel sunum içindir, üretim güvenliğine uygun değildir.
-- Gerçek ödeme/SGK/vergi entegrasyonu ve API yük testleri uygulanmış olarak sunulmaz.
-- GitHub geçmişi ZIP'te yoktur: commit/PR/issue/CI bağlantıları gerçek hesabınızdan alınmalıdır.
-- Yapay zekâ destekli taslak, test ve dokümantasyon kullanımı raporun 7.7 bölümünde belirtildiği şekilde şeffaf biçimde açıklanmalıdır.
+Bellek içi depo (sunucu kapanınca veri sıfırlanır), PostgreSQL adaptörü yok, gerçek ödeme/SGK/vergi yok, yerel mobil uygulama yok, API yük testi yapılmadı, demo şifreleri yalnızca yerel sunum içindir.

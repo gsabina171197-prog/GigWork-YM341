@@ -7,7 +7,10 @@ import pytest
 from app.domain.entities import AvailabilityWindow
 from app.domain.errors import EligibilityError
 from app.domain.specifications import (
-    HasRequiredSkills, HasValidRequiredDocuments, NoScheduleConflict, application_eligibility,
+    HasRequiredSkills,
+    HasValidRequiredDocuments,
+    NoScheduleConflict,
+    application_eligibility,
 )
 from tests.conftest import worker_by_name
 

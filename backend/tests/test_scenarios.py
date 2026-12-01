@@ -4,8 +4,19 @@ from decimal import Decimal
 
 import pytest
 
-from app.domain.enums import AssignmentStatus, AttendanceFlag, OfferStatus, PaymentStatus, ShiftStatus
-from app.domain.errors import AccessDenied, ConflictError, InvalidStateTransition, ValidationError
+from app.domain.enums import (
+    AssignmentStatus,
+    AttendanceFlag,
+    OfferStatus,
+    PaymentStatus,
+    ShiftStatus,
+)
+from app.domain.errors import (
+    AccessDenied,
+    ConflictError,
+    InvalidStateTransition,
+    ValidationError,
+)
 from app.domain.geo import GeoPoint
 from app.seed import FUAR, SALON
 from tests.conftest import worker_by_name
@@ -392,3 +403,17 @@ def test_concurrent_backup_acceptance_assigns_exactly_one_worker(world):
         t.join()
     assert results.count("ok") == 1 and results.count("conflict") == len(offers) - 1
     assert c.store.occupied_slots(s.id) == 1
+
+
+def test_backup_worker_assigned_after_start_is_not_marked_no_show_immediately(world):
+    """Vardiya başladıktan sonra yedek olarak atanan çalışanın gelmeme süresi atanma anından başlar."""
+    c = world["c"]
+    w, s, a, biz = accepted(world, "Ali Yılmaz", "Etkinlik karşılama")
+    c.clock.set(datetime(2026, 11, 14, 17, 31)); c.attendance.sweep()
+    offer = c.store.offers.list()[0]
+    backup = c.backups.accept_offer(c.store.users.get(offer.worker_id), offer.id)
+    c.clock.set(datetime(2026, 11, 14, 17, 36)); c.attendance.sweep()
+    assert backup.status == AssignmentStatus.ACCEPTED
+    c.clock.set(datetime(2026, 11, 14, 17, 38))   # atanmadan 7 dk sonra → geç sayılmaz
+    c.attendance.check_in(c.store.users.get(offer.worker_id), backup.id, SALON)
+    assert AttendanceFlag.LATE_ARRIVAL not in backup.attendance.flags

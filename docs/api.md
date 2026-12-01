@@ -1,6 +1,6 @@
 # GigWork REST API (v1)
 
-Taban adres: `/api/v1` · Kimlik doğrulama: `Authorization: Bearer <token>` · Canlı, etkileşimli dokümantasyon: `/docs` (Swagger UI), `/redoc`, `/openapi.json` (FastAPI tarafından Pydantic şemalarından otomatik üretilir).
+Web arayüzü: `/` (aynı sunucu) · Taban adres: `/api/v1` · Kimlik doğrulama: `Authorization: Bearer <token>` · Canlı, etkileşimli dokümantasyon: `/docs` (Swagger UI), `/redoc`, `/openapi.json` (FastAPI tarafından Pydantic şemalarından otomatik üretilir).
 
 ## Hata biçimi
 
@@ -72,7 +72,19 @@ Taban adres: `/api/v1` · Kimlik doğrulama: `Authorization: Bearer <token>` · 
 | POST | `/admin/complaints/{id}/resolve` | Platform yön. | Şikâyet sonuçlandır | N |
 | GET | `/admin/stats` | Platform yön. | Platform vardiya/gelir istatistikleri | N |
 | GET | `/admin/audit-log` | Platform yön. | İşlem kayıtları (olay günlüğü) | N |
-| POST | `/admin/jobs/run` | Platform yön. | Zamanlanmış işleri tetikle (demo) | F, G, K, D |
+| POST | `/admin/jobs/run` | Platform yön. | Zamanlanmış işleri tetikle | F, G, K, D |
+| GET | `/workers/{id}/assignments` | Çalışan | Tüm başvuru/atamalar: vardiya, kazanç, ödeme ve değerlendirme durumu | E, I |
+| GET | `/admin/documents` | Platform yön. | Belge onay kuyruğu (durum filtresi) | D, N |
+| GET | `/admin/businesses` | Platform yön. | İşletme listesi ve denetim durumu | N |
+| GET | `/admin/users` | Platform yön. | Kullanıcı listesi | N |
+| GET | `/admin/payments` | Platform yön. | Tüm günlük ödeme kayıtları | I, N |
+| GET | `/admin/disputes` | Platform yön. | Açık saat uyuşmazlıkları | F, N |
+| GET | `/admin/complaints` | Platform yön. | Şikâyet listesi | N |
+| GET | `/demo/status` | Herkes | Demo modu ve platform saati | Demo |
+| POST | `/demo/clock` | Herkes (yalnız demo) | Platform saatini ayarla/ileri al; zamanlanmış işleri çalıştır | Demo |
+| POST | `/demo/reset` | Herkes (yalnız demo) | Demo verisini yeniden yükle | Demo |
+
+> Demo uç noktaları yalnızca `GIGWORK_DEMO=1` (varsayılan) iken açıktır; üretimde `GIGWORK_DEMO=0` ile kapatılır.
 
 ## Örnek: uçtan uca akış
 

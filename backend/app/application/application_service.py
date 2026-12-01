@@ -5,10 +5,16 @@ from ..domain.entities import Assignment, User
 from ..domain.enums import AssignmentStatus, Role, ShiftStatus
 from ..domain.errors import EligibilityError, ValidationError
 from ..domain.events import (
-    ApplicationAccepted, ApplicationRejected, ApplicationSubmitted, AssignmentCancelled,
+    ApplicationAccepted,
+    ApplicationRejected,
+    ApplicationSubmitted,
+    AssignmentCancelled,
 )
 from ..domain.specifications import (
-    EligibilityContext, Result, acceptance_eligibility, application_eligibility,
+    EligibilityContext,
+    Result,
+    acceptance_eligibility,
+    application_eligibility,
 )
 from .base import Service
 
@@ -50,7 +56,10 @@ class ApplicationService(Service):
         for a in self.store.assignments_of_shift(shift_id):
             u, p = self.store.users.get(a.worker_id), self.store.workers.get(a.worker_id)
             rows.append({"assignment_id": a.id, "worker_id": u.id, "name": u.full_name,
-                         "status": a.status.value, "rating": p.rating, "experience_years": p.experience_years,
+                         "status": a.status.value, "via_backup_offer": a.via_backup_offer,
+                         "flags": sorted(f.value for f in a.attendance.flags),
+                         "check_in_at": a.attendance.check_in_at, "check_out_at": a.attendance.check_out_at,
+                         "approved_minutes": a.approved_minutes, "rating": p.rating, "experience_years": p.experience_years,
                          "completed_shifts": p.completed_shifts, "reliability": round(p.reliability, 2),
                          "skills": sorted(p.skills)})
         return sorted(rows, key=lambda r: (-r["rating"], -r["reliability"]))
@@ -122,3 +131,27 @@ class ApplicationService(Service):
                  "start_at": s.start_at, "end_at": s.end_at, "status": a.status.value}
                 for a, s in self.store.worker_assignments(worker_id) if a.status in active]
         return sorted(rows, key=lambda r: r["start_at"])
+
+    def my_assignments(self, actor: User, worker_id: str) -> list[dict]:
+        """Çalışanın tüm başvuru/atamaları – vardiya, kazanç, ödeme ve değerlendirme durumu ile."""
+        self.require_self(actor, worker_id)
+        rows = []
+        for a, s in self.store.worker_assignments(worker_id):
+            biz = self.store.businesses.get(s.business_id)
+            loc = biz.locations[s.location_id]
+            rec = next(iter(self.store.earnings.list(lambda r: r.assignment_id == a.id)), None)
+            pay = next(iter(self.store.payments.list(lambda p: p.assignment_id == a.id)), None)
+            rated = bool(self.store.ratings.list(lambda r: r.assignment_id == a.id and r.rater_id == worker_id))
+            rows.append({
+                "assignment_id": a.id, "shift_id": s.id, "title": s.title, "business": biz.name,
+                "location": loc.name, "district": loc.district, "lat": loc.geofence.center.lat,
+                "lng": loc.geofence.center.lng, "radius_m": loc.geofence.radius_m,
+                "start_at": s.start_at, "end_at": s.end_at, "hourly_rate": str(s.hourly_rate),
+                "break_minutes": s.break_minutes, "status": a.status.value, "via_backup_offer": a.via_backup_offer,
+                "check_in_at": a.attendance.check_in_at, "check_out_at": a.attendance.check_out_at,
+                "check_in_distance_m": a.attendance.check_in_distance_m,
+                "flags": sorted(f.value for f in a.attendance.flags), "approved_minutes": a.approved_minutes,
+                "worker_earning": str(rec.worker_earning) if rec else None,
+                "payment_status": pay.status.value if pay else None, "rated": rated,
+            })
+        return sorted(rows, key=lambda r: r["start_at"], reverse=True)

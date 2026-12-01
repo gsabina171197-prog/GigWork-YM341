@@ -5,7 +5,11 @@ from decimal import Decimal
 from app.domain.entities import LineItem
 from app.domain.enums import LineItemType
 from app.domain.pricing import (
-    DEFAULT_STRATEGIES, PayCalculator, PayRuleConfig, PayRuleStrategy, segment_minutes,
+    DEFAULT_STRATEGIES,
+    PayCalculator,
+    PayRuleConfig,
+    PayRuleStrategy,
+    segment_minutes,
 )
 
 

@@ -15,7 +15,11 @@ from ..domain.entities import Assignment, BackupOffer, User
 from ..domain.enums import AccountStatus, OfferStatus, Role, ShiftStatus
 from ..domain.errors import ConflictError, EligibilityError, ValidationError
 from ..domain.events import (
-    AssignmentCancelled, BackupOfferAccepted, BackupOfferSent, BackupSearchExhausted, NoShowRecorded,
+    AssignmentCancelled,
+    BackupOfferAccepted,
+    BackupOfferSent,
+    BackupSearchExhausted,
+    NoShowRecorded,
 )
 from ..domain.geo import haversine_m
 from ..domain.specifications import EligibilityContext, backup_eligibility

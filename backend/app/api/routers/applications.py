@@ -45,3 +45,8 @@ def cancel(assignment_id: str, user=Depends(current_user), c=Depends(get_contain
 @router.get("/workers/{worker_id}/calendar")
 def calendar(worker_id: str, user=Depends(current_user), c=Depends(get_container)):
     return plain(c.applications.calendar(user, worker_id))
+
+
+@router.get("/workers/{worker_id}/assignments")
+def my_assignments(worker_id: str, user=Depends(current_user), c=Depends(get_container)):
+    return plain(c.applications.my_assignments(user, worker_id))

@@ -7,7 +7,12 @@ from decimal import Decimal
 
 from ..domain.entities import Complaint, User
 from ..domain.enums import (
-    AccountStatus, AssignmentStatus, ComplaintStatus, DocumentStatus, Role, ShiftStatus,
+    AccountStatus,
+    AssignmentStatus,
+    ComplaintStatus,
+    DocumentStatus,
+    Role,
+    ShiftStatus,
 )
 from ..domain.errors import ValidationError
 from ..domain.pricing import PayCalculator, PayRuleConfig
@@ -128,3 +133,57 @@ class AdminService(Service):
         return [{"event_id": e.event_id, "name": e.name, "at": e.occurred_at.isoformat(),
                  "data": {k: str(v) for k, v in e.__dict__.items() if k not in ("event_id", "occurred_at")}}
                 for e in self.bus.log[-limit:]][::-1]
+
+    # ------------------------------ listeler (yönetim paneli) ------------------------------ #
+    def list_documents(self, actor: User, status: str | None = "PENDING") -> list[dict]:
+        self.require_role(actor, Role.PLATFORM_ADMIN)
+        rows = []
+        for d in self.store.documents.list(lambda d: status is None or d.status.value == status):
+            rows.append({"id": d.id, "worker": self.store.users.get(d.worker_id).full_name, "worker_id": d.worker_id,
+                         "doc_type": d.doc_type, "expires_at": d.expires_at, "status": d.status.value,
+                         "file_ref": d.file_ref})
+        return rows
+
+    def list_businesses(self, actor: User) -> list[dict]:
+        self.require_role(actor, Role.PLATFORM_ADMIN)
+        out = []
+        for b in self.store.businesses.list():
+            admins = self.store.users.list(lambda u: u.business_id == b.id)
+            out.append({"id": b.id, "name": b.name, "sector": b.sector, "status": b.status.value,
+                        "contact": b.contact_person, "email": admins[0].email if admins else "",
+                        "locations": len(b.locations), "rating": b.rating,
+                        "shifts": len(self.store.shifts.list(lambda s: s.business_id == b.id))})
+        return sorted(out, key=lambda x: (x["status"] != "PENDING_REVIEW", x["name"]))
+
+    def list_users(self, actor: User) -> list[dict]:
+        self.require_role(actor, Role.PLATFORM_ADMIN)
+        return [{"id": u.id, "name": u.full_name, "email": u.email, "role": u.role.value, "status": u.status.value}
+                for u in self.store.users.list()]
+
+    def list_payments(self, actor: User) -> list[dict]:
+        self.require_role(actor, Role.PLATFORM_ADMIN)
+        rows = []
+        for p in sorted(self.store.payments.list(), key=lambda p: p.created_at, reverse=True):
+            rows.append({"id": p.id, "worker": self.store.users.get(p.worker_id).full_name,
+                         "business": self.store.businesses.get(p.business_id).name, "work_date": p.work_date,
+                         "worker_amount": str(p.worker_amount), "service_fee": str(p.service_fee),
+                         "status": p.status.value, "reference": p.reference})
+        return rows
+
+    def list_disputes(self, actor: User) -> list[dict]:
+        self.require_role(actor, Role.PLATFORM_ADMIN)
+        from ..domain.enums import AssignmentStatus
+        rows = []
+        for a in self.store.assignments.list(lambda a: a.status == AssignmentStatus.DISPUTED):
+            s = self.store.shifts.get(a.shift_id)
+            rows.append({"assignment_id": a.id, "shift": s.title, "business": self.store.businesses.get(s.business_id).name,
+                         "worker": self.store.users.get(a.worker_id).full_name, "note": a.approval_note,
+                         "check_in_at": a.attendance.check_in_at, "check_out_at": a.attendance.check_out_at,
+                         "planned_minutes": s.payable_minutes, "flags": sorted(f.value for f in a.attendance.flags)})
+        return rows
+
+    def list_complaints(self, actor: User) -> list[dict]:
+        self.require_role(actor, Role.PLATFORM_ADMIN)
+        return [{"id": c.id, "by": self.store.users.get(c.raised_by).full_name, "subject": c.subject,
+                 "description": c.description, "status": c.status.value, "resolution": c.resolution,
+                 "created_at": c.created_at} for c in sorted(self.store.complaints.list(), key=lambda c: c.created_at, reverse=True)]

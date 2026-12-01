@@ -87,3 +87,103 @@ def seed(c: Container) -> dict:
     ]
     return {"admin": admin, "businesses": [etk, lojistik], "workers": workers, "shifts": shifts,
             "locations": [fuar, salon, depo, avm]}
+
+
+def seed_history(c: Container, d: dict) -> dict:
+    """Geçmiş 10 güne ait tamamlanmış vardiyalar üretir (paneller boş görünmesin diye).
+
+    Saat geçici olarak geçmişe alınır; her vardiya gerçek iş akışından geçer:
+    ilan → başvuru → kabul → konumla giriş/çıkış → saat onayı → kazanç → ödeme → puanlama.
+    Bitince saat eski hâline (gerçek zaman) döner.
+    """
+    saved = c.clock._fixed
+    now = c.clock.now()
+    etk, loj = d["businesses"]
+    fuar, salon, depo, avm = d["locations"]
+    w = {u.full_name: u for u in d["workers"]}
+    at = lambda day, h, m=0: datetime.combine(day, time(h, m))  # noqa: E731
+    base = now.date() - timedelta(days=10)
+
+    plans = [
+        # (işletme, konum, başlık, kategori, gün, başlangıç, bitiş(+gün), ücret, mola, beceri, çalışanlar, gelmeyen)
+        (etk, salon, "Konser karşılama", "etkinlik", base, (18, 0), (23, 0, 0), "260", 0, {"karsilama"},
+         ["Ali Yılmaz", "Zeynep Arslan", "Emre Koç"], None),
+        (loj, depo, "Sabah paketleme", "depo", base + timedelta(days=2), (8, 0), (16, 0, 0), "220", 30, {"paketleme"},
+         ["Can Öztürk", "Elif Şahin"], "Burak Çelik"),
+        (loj, avm, "Gece envanter sayımı", "perakende", base + timedelta(days=4), (22, 0), (6, 0, 1), "300", 0, {"sayim"},
+         ["Deniz Kurt", "Elif Şahin"], None),
+        (etk, fuar, "Fuar kurulum desteği", "etkinlik", base + timedelta(days=6), (9, 0), (18, 0, 0), "250", 60,
+         {"karsilama"}, ["Selin Aydın", "Ali Yılmaz"], None),
+    ]
+    stars_w = {"zamaninda_gelme": 5, "gorev_tamamlama": 5, "disiplin": 4}
+    stars_b = {"calisma_kosullari": 4, "ilan_dogrulugu": 5, "iletisim": 4}
+    for biz, loc, title, cat, day, (sh, sm), (eh, em, plus), rate, brk, skills, names, absent in plans:
+        start, end = at(day, sh, sm), at(day + timedelta(days=plus), eh, em)
+        c.clock.set(start - timedelta(days=2))
+        s = c.shifts.create_shift(biz, biz.business_id, location_id=loc.id, title=title, category=cat,
+                                  description="Tamamlanmış örnek vardiya", start_at=start, end_at=end,
+                                  headcount=len(names) + (1 if absent else 0), hourly_rate=Decimal(rate),
+                                  break_minutes=brk, required_skills=skills, required_documents={"KIMLIK"},
+                                  publish=True)
+        assigns = {}
+        for n in names + ([absent] if absent else []):
+            a = c.applications.apply(w[n], s.id)
+            c.applications.accept(biz, a.id)
+            assigns[n] = a
+        c.clock.set(start - timedelta(minutes=7))
+        center = loc.geofence.center
+        for n in names:
+            c.attendance.check_in(w[n], assigns[n].id, center)
+        c.clock.set(start + timedelta(minutes=40))
+        c.shifts.start_due_shifts()
+        c.attendance.sweep()          # gelmeyen çalışan → NO_SHOW (+ yedek arama)
+        c.clock.set(end + timedelta(minutes=3))
+        for n in names:
+            c.attendance.check_out(w[n], assigns[n].id, center)
+        c.clock.set(end + timedelta(hours=2))
+        for n in names:
+            if title == "Fuar kurulum desteği" and n == "Selin Aydın":   # yönetici panelinde çözülecek örnek uyuşmazlık
+                c.attendance.dispute(biz, assigns[n].id, "Çalışan vardiyadan yaklaşık 1 saat erken ayrıldı.")
+                continue
+            c.attendance.approve_hours(biz, assigns[n].id)
+            c.ratings.rate(biz, assigns[n].id, stars_w, "Zamanında geldi, işini titizlikle yaptı.")
+            c.ratings.rate(w[n], assigns[n].id, stars_b, "Organizasyon iyiydi.")
+        c.shifts.complete_finished_shifts()
+        c.clock.set(end + timedelta(hours=6))
+        c.payroll.run_daily_payout_simulation(start.date())
+    for o in c.store.offers.list():          # geçmişteki yedek teklifler kapanmış olsun
+        if o.status.value == "PENDING":
+            o.status = type(o.status)("EXPIRED")
+    c.clock._fixed = saved
+    # yönetici kuyrukları için örnekler: onay bekleyen belge, işletme başvurusu, şikâyet
+    burak = w["Burak Çelik"]
+    c.accounts.upload_document(burak, doc_type="HIJYEN_BELGESI", file_ref=f"s3://docs/{burak.id}/hijyen.pdf",
+                               expires_at=c.clock.now().date() + timedelta(days=200))
+    c.accounts.register_business(email="info@kampuskafe.local", password=PASSWORD, full_name="Okan Er",
+                                 phone="05550000003", business_name="Kampüs Kafe", sector="Yiyecek-İçecek")
+    c.admin.file_complaint(w["Zeynep Arslan"], "Ödeme gecikmesi sorusu",
+                           "Geçen haftaki vardiyamın ödeme durumunu görmek istiyorum.")
+    return d
+
+
+def seed_demo_timeline(c: Container, d: dict) -> dict:
+    """Canlı sunum için yarına ait bir vardiya: Ali ve Zeynep onaylı.
+
+    Senaryo: Ali iş yerinde giriş yapar; Zeynep gelmez → 30 dk sonra gelmeme kaydı →
+    uygun yedeklere (Selin, Emre) süreli teklif → biri kabul eder → vardiya sonunda
+    çıkış → işletme saat onayı → kazanç ve günlük ödeme kaydı.
+    """
+    etk = d["businesses"][0]
+    fuar = d["locations"][0]
+    w = {u.full_name: u for u in d["workers"]}
+    day = c.clock.now().date() + timedelta(days=1)
+    s = c.shifts.create_shift(etk, etk.business_id, location_id=fuar.id, title="Kongre karşılama görevlisi",
+                              category="etkinlik", description="Kongre girişinde yaka kartı dağıtımı ve yönlendirme",
+                              start_at=datetime.combine(day, time(9, 0)), end_at=datetime.combine(day, time(14, 0)),
+                              headcount=3, hourly_rate=Decimal("270"), break_minutes=30,
+                              required_skills={"karsilama"}, required_documents={"KIMLIK"}, publish=True)
+    for n in ("Ali Yılmaz", "Zeynep Arslan"):
+        a = c.applications.apply(w[n], s.id)
+        c.applications.accept(etk, a.id)
+    d["demo_shift"] = s
+    return d

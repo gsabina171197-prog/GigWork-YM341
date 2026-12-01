@@ -1,6 +1,12 @@
 import pytest
 
-from app.security import InvalidToken, create_token, decode_token, hash_password, verify_password
+from app.security import (
+    InvalidToken,
+    create_token,
+    decode_token,
+    hash_password,
+    verify_password,
+)
 
 
 def test_password_hash_roundtrip():

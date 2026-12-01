@@ -62,3 +62,14 @@ def build_container(now: datetime | None = None, pay_rules: PayRuleConfig | None
         reports=ReportingService(store, bus, clock),
         admin=AdminService(store, bus, clock, calc),
     )
+
+
+def run_scheduled_jobs(c: Container) -> dict:
+    """Üretimde zamanlayıcının (ör. her 5 dk) çalıştırdığı işler; demo saatinde de tetiklenir."""
+    started = c.shifts.start_due_shifts()
+    sweep = c.attendance.sweep()
+    expired = c.backups.expire_offers()
+    completed = c.shifts.complete_finished_shifts()
+    docs = c.accounts.scan_expiring_documents()
+    return {"started_shifts": len(started), **sweep, "expired_offers": expired,
+            "completed_shifts": len(completed), "expiring_documents": len(docs)}

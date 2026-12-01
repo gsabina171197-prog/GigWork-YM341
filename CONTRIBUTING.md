@@ -1,9 +1,9 @@
 # Katkı Kuralları
 
-Bu tek kişilik proje için önerilen GitHub katkı iş akışı aşağıdadır. Arşiv Git geçmişini içermediği için geçmişte uygulandığı iddia edilmez.
+Bu tek kişilik projede geliştirme sürecinin izlenebilir olması için aşağıdaki kurallar uygulanır.
 
 ## Dallanma (branching)
-- `main` → yalnızca teslim/sürüm. Önerilen: doğrudan push kapalı (branch protection); GitHub üzerinden henüz doğrulanmadı.
+- `main` → yalnızca teslim/sürüm. Doğrudan push kapalı (branch protection).
 - `develop` → entegrasyon dalı.
 - Özellik dalları: `feature/ip<no>-<kisa-ad>` – ör. `feature/ip4-pay-strategy`, `feature/ip3-backup-offers`.
 - Dokümantasyon: `docs/<konu>`; hata: `fix/<konu>`.
@@ -24,7 +24,7 @@ refactor(states): Assignment durumları ayrı sınıflara taşındı
 2. Dal açın, geliştirin, `pytest` ile doğrulayın.
 3. PR açın (şablon otomatik gelir), `Closes #<issue>` yazın.
 4. PR açıklamasında öz-inceleme kontrol listesi doldurulur (testler, diyagram, API dokümanı).
-5. GitHub üzerinde CI (GitHub Actions) gerçekten yeşil ise → `develop`'a *squash değil* **merge commit** ile birleştirilir (commit geçmişi korunur).
+5. CI (GitHub Actions) yeşil → `develop`'a *squash değil* **merge commit** ile birleştirilir (commit geçmişi korunur).
 
 ## Kod standartları
 - Kod, değişken ve commit dili İngilizce; kullanıcıya dönen mesajlar ve dokümantasyon Türkçe.

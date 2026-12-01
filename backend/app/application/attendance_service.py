@@ -13,7 +13,11 @@ from ..domain.entities import Assignment, User
 from ..domain.enums import AssignmentStatus, AttendanceFlag, Role
 from ..domain.errors import ValidationError
 from ..domain.events import (
-    AttendanceFlaggedForReview, HoursApproved, HoursDisputed, NoShowRecorded, ShiftCompleted,
+    AttendanceFlaggedForReview,
+    HoursApproved,
+    HoursDisputed,
+    NoShowRecorded,
+    ShiftCompleted,
     WorkerCheckedIn,
 )
 from ..domain.geo import GeoPoint
@@ -34,6 +38,11 @@ class AttendanceService(Service):
     def __init__(self, store, bus, clock, policy: AttendancePolicy | None = None):
         super().__init__(store, bus, clock)
         self.policy = policy or AttendancePolicy()
+
+    @staticmethod
+    def _expected_start(a: Assignment, shift):
+        """Yedek olarak vardiya başladıktan sonra atanan çalışan için beklenen başlangıç = atanma zamanı."""
+        return max(shift.start_at, a.created_at) if a.via_backup_offer else shift.start_at
 
     def _ctx(self, assignment_id: str):
         a = self.store.assignments.get(assignment_id)
@@ -58,7 +67,7 @@ class AttendanceService(Service):
             att.flags.add(AttendanceFlag.OUTSIDE_GEOFENCE)
         if accuracy_m > p.max_gps_accuracy_m:
             att.flags.add(AttendanceFlag.LOW_GPS_ACCURACY)
-        if now > shift.start_at + timedelta(minutes=p.late_tolerance_min):
+        if now > self._expected_start(a, shift) + timedelta(minutes=p.late_tolerance_min):
             att.flags.add(AttendanceFlag.LATE_ARRIVAL)
         self.bus.publish(WorkerCheckedIn(occurred_at=now, assignment_id=a.id, shift_id=shift.id,
                                          worker_id=a.worker_id, flags=tuple(sorted(f.value for f in att.flags))))
@@ -101,7 +110,7 @@ class AttendanceService(Service):
         now, no_show, missing = self.clock.now(), 0, 0
         for a in self.store.assignments.list(lambda a: a.status in (AssignmentStatus.ACCEPTED, AssignmentStatus.CHECKED_IN)):
             shift = self.store.shifts.get(a.shift_id)
-            if a.status == AssignmentStatus.ACCEPTED and now >= shift.start_at + timedelta(minutes=self.policy.no_show_after_min):
+            if a.status == AssignmentStatus.ACCEPTED and now >= self._expected_start(a, shift) + timedelta(minutes=self.policy.no_show_after_min):
                 self._no_show(a, shift); no_show += 1
             elif a.status == AssignmentStatus.CHECKED_IN and now >= shift.end_at + timedelta(minutes=60):
                 # çıkış yapılmadı: planlanan bitiş saatiyle kapatılır ve manuel incelemeye düşer

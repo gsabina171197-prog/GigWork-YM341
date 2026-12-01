@@ -13,6 +13,13 @@ from ..domain.entities import Notification, User
 from ..domain.enums import Role
 from .base import Service
 
+PAYMENT_TEXT = {
+    "PROCESSING": "Ödemeniz işleme alındı.",
+    "PAID": "Ödemeniz tamamlandı.",
+    "FAILED": "Ödemeniz başarısız oldu; destek ekibimiz sizinle iletişime geçecek.",
+    "PENDING": "Ödemeniz yeniden kuyruğa alındı.",
+}
+
 
 class NotificationChannel(Protocol):
     def send(self, n: Notification) -> None: ...
@@ -40,7 +47,7 @@ class NotificationService(Service):
         sub(ev.HoursApproved, lambda e: self._notify(e.worker_id, "SAAT_ONAYI", f"Çalışma süreniz onaylandı: {e.approved_minutes / 60:.2f} saat."))
         sub(ev.HoursDisputed, lambda e: self._to_admins("UYUSMAZLIK", f"Saat uyuşmazlığı açıldı (atama {e.assignment_id})."))
         sub(ev.PaymentRecordCreated, lambda e: self._notify(e.worker_id, "ODEME", f"Günlük ödeme kaydınız oluşturuldu: {e.worker_amount} TL."))
-        sub(ev.PaymentStatusChanged, lambda e: self._notify(e.worker_id, "ODEME", f"Ödeme durumu: {e.status}"))
+        sub(ev.PaymentStatusChanged, lambda e: self._notify(e.worker_id, "ODEME", PAYMENT_TEXT.get(e.status, f"Ödeme durumu: {e.status}")))
         sub(ev.BackupOfferSent, lambda e: self._notify(e.worker_id, "YEDEK_TEKLIF", f"Acil vardiya teklifi: {self._title(e.shift_id)}. Son yanıt: {e.expires_at:%H:%M}"))
         sub(ev.BackupOfferAccepted, lambda e: self._to_business(self.store.shifts.get(e.shift_id).business_id, "YEDEK_TEKLIF", "Boş kontenjan yedek çalışan ile dolduruldu."))
         sub(ev.BackupSearchExhausted, lambda e: self._to_business(e.business_id, "YEDEK_TEKLIF", "Uygun yedek çalışan bulunamadı."))

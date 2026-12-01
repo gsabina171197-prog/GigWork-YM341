@@ -4,7 +4,12 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from ..domain.entities import (
-    AvailabilityWindow, Business, Document, User, WorkerProfile, WorkLocation,
+    AvailabilityWindow,
+    Business,
+    Document,
+    User,
+    WorkerProfile,
+    WorkLocation,
 )
 from ..domain.enums import AccountStatus, DocumentStatus, Role
 from ..domain.errors import AccessDenied, ValidationError

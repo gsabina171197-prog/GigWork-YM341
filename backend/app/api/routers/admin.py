@@ -1,10 +1,15 @@
 """Modül N – platform yönetimi."""
 from fastapi import APIRouter, Depends
 
+from ...container import run_scheduled_jobs
 from ...domain.enums import AccountStatus, Role
 from ..deps import current_user, get_container, plain
 from ..schemas import (
-    AccountStatusIn, ComplaintIn, PayRulesIn, ResolveComplaintIn, ReviewIn,
+    AccountStatusIn,
+    ComplaintIn,
+    PayRulesIn,
+    ResolveComplaintIn,
+    ReviewIn,
 )
 
 router = APIRouter(tags=["Platform Yönetimi"])
@@ -54,10 +59,36 @@ def audit(limit: int = 100, user=Depends(current_user), c=Depends(get_container)
 
 @router.post("/admin/jobs/run")
 def run_jobs(user=Depends(current_user), c=Depends(get_container)):
-    """Zamanlanmış işleri elle tetikler (demo): vardiya başlatma, gelmeme, teklif süresi, belge süresi."""
+    """Zamanlanmış işleri elle tetikler: vardiya başlatma/tamamlama, gelmeme, teklif süresi, belge süresi."""
     c.admin.require_role(user, Role.PLATFORM_ADMIN)
-    started = c.shifts.start_due_shifts()
-    sweep = c.attendance.sweep()
-    expired = c.backups.expire_offers()
-    docs = c.accounts.scan_expiring_documents()
-    return {"started_shifts": len(started), **sweep, "expired_offers": expired, "expiring_documents": len(docs)}
+    return run_scheduled_jobs(c)
+
+
+@router.get("/admin/documents")
+def list_documents(status: str | None = "PENDING", user=Depends(current_user), c=Depends(get_container)):
+    return plain(c.admin.list_documents(user, None if status == "ALL" else status))
+
+
+@router.get("/admin/businesses")
+def list_businesses(user=Depends(current_user), c=Depends(get_container)):
+    return c.admin.list_businesses(user)
+
+
+@router.get("/admin/users")
+def list_users(user=Depends(current_user), c=Depends(get_container)):
+    return c.admin.list_users(user)
+
+
+@router.get("/admin/payments")
+def list_payments(user=Depends(current_user), c=Depends(get_container)):
+    return plain(c.admin.list_payments(user))
+
+
+@router.get("/admin/disputes")
+def list_disputes(user=Depends(current_user), c=Depends(get_container)):
+    return plain(c.admin.list_disputes(user))
+
+
+@router.get("/admin/complaints")
+def list_complaints(user=Depends(current_user), c=Depends(get_container)):
+    return plain(c.admin.list_complaints(user))

@@ -16,7 +16,10 @@ from decimal import Decimal
 from ..domain.entities import EarningsRecord, PaymentRecord, User
 from ..domain.enums import AssignmentStatus, PaymentStatus, Role
 from ..domain.events import (
-    EarningsCalculated, HoursApproved, PaymentRecordCreated, PaymentStatusChanged,
+    EarningsCalculated,
+    HoursApproved,
+    PaymentRecordCreated,
+    PaymentStatusChanged,
 )
 from ..domain.pricing import PayCalculator
 from .base import Service

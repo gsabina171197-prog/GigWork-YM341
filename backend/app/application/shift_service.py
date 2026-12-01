@@ -8,7 +8,12 @@ from decimal import Decimal
 from ..domain.entities import Shift, User
 from ..domain.enums import AccountStatus, AssignmentStatus, LineItemType, ShiftStatus
 from ..domain.errors import ValidationError
-from ..domain.events import AssignmentCancelled, ShiftCancelled, ShiftPublished, ShiftUpdated
+from ..domain.events import (
+    AssignmentCancelled,
+    ShiftCancelled,
+    ShiftPublished,
+    ShiftUpdated,
+)
 from ..domain.geo import GeoPoint, haversine_m
 from ..domain.pricing import PayCalculator
 from .base import Service
@@ -126,6 +131,16 @@ class ShiftService(Service):
                 s.start(); started.append(s)
         return started
 
+    def complete_finished_shifts(self) -> list[Shift]:
+        """Zamanlanmış iş: bitiş saati geçmiş ve aktif ataması kalmamış vardiyaları COMPLETED yapar."""
+        done = []
+        for s in self.store.shifts.list(lambda s: s.status == ShiftStatus.IN_PROGRESS and s.end_at <= self.clock.now()):
+            active = [a for a in self.store.assignments_of_shift(s.id)
+                      if a.status in (AssignmentStatus.ACCEPTED, AssignmentStatus.CHECKED_IN)]
+            if not active:
+                s.complete(); done.append(s)
+        return done
+
     def complete_if_done(self, shift_id: str) -> None:
         shift = self.store.shifts.get(shift_id)
         if shift.status != ShiftStatus.IN_PROGRESS:
@@ -186,6 +201,9 @@ class ShiftService(Service):
         items = self.calculator.calculate(s.start_at, s.end_at, s.payable_minutes, s.hourly_rate)
         estimate = sum((i.amount for i in items if i.type != LineItemType.PLATFORM_FEE), Decimal(0))
         return {**self._summary(s, biz, loc, None), "description": s.description,
+                "business_id": s.business_id, "location_name": loc.name,
+                "lat": loc.geofence.center.lat, "lng": loc.geofence.center.lng, "radius_m": loc.geofence.radius_m,
+                "headcount": s.headcount,
                 "address": loc.address, "status": s.status.value,
                 "break_minutes": s.break_minutes, "paid_hours": round(s.payable_minutes / 60, 2),
                 "required_skills": sorted(s.required_skills),
