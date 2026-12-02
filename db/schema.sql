@@ -106,6 +106,7 @@ CREATE TABLE worker_document (
     status       document_status NOT NULL DEFAULT 'PENDING',
     reviewed_by  UUID REFERENCES app_user(id),
     review_note  TEXT,
+    expiry_notice_sent BOOLEAN NOT NULL DEFAULT FALSE,   -- süre uyarısı tek sefer
     uploaded_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX ix_document_expiry ON worker_document (expires_at) WHERE status = 'APPROVED';
@@ -164,6 +165,7 @@ CREATE TABLE assignment (
     approved_minutes      INT CHECK (approved_minutes >= 0),
     approved_by           UUID REFERENCES app_user(id),
     approval_note         TEXT,
+    reminder_sent_at      TIMESTAMPTZ,           -- vardiya hatırlatması tek sefer gönderilir
     created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_assignment_worker_shift UNIQUE (shift_id, worker_id),
     -- Çalışanın aktif atamaları zaman olarak çakışamaz

@@ -25,6 +25,7 @@ Web arayüzü: `/` (aynı sunucu) · Taban adres: `/api/v1` · Kimlik doğrulama
 | POST | `/auth/register/business` | Herkes | İşletme kaydı (yönetici onayı bekler) | A |
 | POST | `/auth/login` | Herkes | Giriş; imzalı erişim token'ı döner | A |
 | GET | `/me` | Tümü | Oturumdaki kullanıcı ve profil | A |
+| PATCH | `/workers/{id}/profile` | Çalışan | Profil, beceri, müsaitlik ve mesafe güncelleme | A |
 | GET | `/workers/{id}/history` | Çalışan/Admin | Geçmiş işler | A |
 | POST | `/businesses/{id}/locations` | İşletme | Çalışma konumu + coğrafi sınır | A, G |
 | POST | `/documents` | Çalışan | Belge yükleme (tür, geçerlilik) | D |

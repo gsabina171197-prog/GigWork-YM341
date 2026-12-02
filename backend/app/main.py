@@ -4,12 +4,14 @@
 Dokümantasyon: http://localhost:8000/docs (Swagger UI), /redoc, /openapi.json
 """
 from pathlib import Path
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from .api.persistence import PersistenceMiddleware
 from .api.routers import (
     admin,
     applications,
@@ -30,15 +32,16 @@ from .domain.errors import (
     NotFound,
     ValidationError,
 )
-
 app = FastAPI(
     title="GigWork API",
-    version="1.0.0",
+    version="1.3.0",
     description="Günlük ve vardiyalık esnek iş ve personel yönetim platformu – YM 341 projesi. "
                 "Olay güdümlü mimari: ShiftCompleted → HoursApproved → EarningsCalculated → PaymentRecordCreated.",
 )
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:19006"],
                    allow_methods=["*"], allow_headers=["*"])
+
+app.add_middleware(PersistenceMiddleware)
 
 STATUS = {
     NotFound: 404, AccessDenied: 403, InvalidStateTransition: 409, ConflictError: 409,
@@ -58,7 +61,7 @@ for r in (auth, shifts, applications, attendance, payments, backups, engagement,
 
 @app.get("/api/health", tags=["Sistem"])
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "storage": "postgresql"} if os.environ.get("GIGWORK_DATABASE_URL") else {"status": "ok"}
 
 
 # Web arayüzü (frontend/web) aynı sunucudan servis edilir: http://localhost:8000/

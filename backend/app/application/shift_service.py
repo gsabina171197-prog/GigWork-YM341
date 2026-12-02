@@ -2,16 +2,18 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 from ..domain.entities import Shift, User
 from ..domain.enums import AccountStatus, AssignmentStatus, LineItemType, ShiftStatus
-from ..domain.errors import ValidationError
+from ..domain.errors import AccessDenied, ValidationError
 from ..domain.events import (
+    ApplicationRejected,
     AssignmentCancelled,
     ShiftCancelled,
     ShiftPublished,
+    ShiftReminderDue,
     ShiftUpdated,
 )
 from ..domain.geo import GeoPoint, haversine_m
@@ -92,16 +94,41 @@ class ShiftService(Service):
         occupied = self.store.occupied_slots(shift.id)
         if "headcount" in changes and changes["headcount"] < occupied:
             raise ValidationError(f"Kontenjan onaylı personel sayısının ({occupied}) altına düşürülemez")
+        if "start_at" in changes and changes["start_at"] <= self.clock.now():
+            raise ValidationError("Vardiya başlangıcı geçmiş bir zamana alınamaz")
+        normalize = {
+            "hourly_rate": Decimal,
+            "category": lambda v: v.strip().lower(),
+            "title": lambda v: v.strip(),
+            "required_skills": lambda v: {x.lower() for x in v},
+            "required_documents": lambda v: {x.upper() for x in v},
+        }
         backup = {k: getattr(shift, k) for k in changes}
+        if "start_at" in changes and "application_deadline" not in changes \
+                and shift.application_deadline > changes["start_at"]:
+            backup["application_deadline"] = shift.application_deadline
+            changes["application_deadline"] = changes["start_at"]   # son başvuru yeni başlangıca çekilir
         for k, v in changes.items():
-            setattr(shift, k, Decimal(v) if k == "hourly_rate" else v)
+            setattr(shift, k, normalize.get(k, lambda x: x)(v))
         try:
             shift.__post_init__()      # re-validate invariants
+            if shift.application_deadline > shift.start_at:
+                raise ValueError("Son başvuru tarihi vardiya başlangıcından sonra olamaz")
         except ValueError as e:
             for k, v in backup.items():
                 setattr(shift, k, v)
             raise ValidationError(str(e)) from None
-        if shift.status == ShiftStatus.OPEN and set(changes) & WORKER_RELEVANT:
+        auto_rejected = []
+        with self.store.lock:
+            if shift.status == ShiftStatus.OPEN and self.store.occupied_slots(shift.id) >= shift.headcount:
+                shift.mark_full()      # kontenjan onaylı kişi sayısına indirildiyse ilan dolar
+                for a in self.store.assignments_of_shift(shift.id):
+                    if a.status == AssignmentStatus.APPLIED:
+                        a.reject(self.clock.now()); auto_rejected.append(a)
+        for a in auto_rejected:
+            self.bus.publish(ApplicationRejected(occurred_at=self.clock.now(), assignment_id=a.id,
+                                                 shift_id=shift.id, worker_id=a.worker_id))
+        if shift.status in (ShiftStatus.OPEN, ShiftStatus.FULL) and set(changes) & WORKER_RELEVANT:
             self.bus.publish(ShiftUpdated(occurred_at=self.clock.now(), shift_id=shift.id,
                                           business_id=shift.business_id, changes=tuple(sorted(changes))))
         return shift
@@ -110,6 +137,7 @@ class ShiftService(Service):
         shift = self.store.shifts.get(shift_id)
         self.require_business(actor, shift.business_id)
         now = self.clock.now()
+        cancelled = []
         with self.store.lock:
             shift.cancel()
             for a in self.store.assignments_of_shift(shift.id):
@@ -117,10 +145,12 @@ class ShiftService(Service):
                     a.reject(now)
                 elif a.status == AssignmentStatus.ACCEPTED:
                     a.cancel(now)
-                    self.bus.publish(AssignmentCancelled(occurred_at=now, assignment_id=a.id,
-                                                         shift_id=shift.id, worker_id=a.worker_id,
-                                                         by_worker=False))
+                    cancelled.append(a)
+        # Olaylar kilit dışında yayımlanır (bkz. ApplicationService.accept).
         self.bus.publish(ShiftCancelled(occurred_at=now, shift_id=shift.id, business_id=shift.business_id))
+        for a in cancelled:
+            self.bus.publish(AssignmentCancelled(occurred_at=now, assignment_id=a.id, shift_id=shift.id,
+                                                 worker_id=a.worker_id, by_worker=False))
         return shift
 
     def start_due_shifts(self) -> list[Shift]:
@@ -130,6 +160,20 @@ class ShiftService(Service):
             if s.start_at <= now:
                 s.start(); started.append(s)
         return started
+
+    def send_shift_reminders(self, hours_before: int = 2) -> int:
+        """Zamanlanmış iş: başlangıcına `hours_before` saatten az kalan kabul edilmiş vardiyalar için
+        çalışana bir kez hatırlatma gönderir (ShiftReminderDue → NotificationService)."""
+        now, due = self.clock.now(), []
+        with self.store.lock:
+            for a in self.store.assignments.list(lambda a: a.status == AssignmentStatus.ACCEPTED and not a.reminder_sent):
+                s = self.store.shifts.get(a.shift_id)
+                if now < s.start_at <= now + timedelta(hours=hours_before):
+                    a.reminder_sent = True
+                    due.append((a, s))
+        for a, s in due:
+            self.bus.publish(ShiftReminderDue(occurred_at=now, assignment_id=a.id, shift_id=s.id, worker_id=a.worker_id))
+        return len(due)
 
     def complete_finished_shifts(self) -> list[Shift]:
         """Zamanlanmış iş: bitiş saati geçmiş ve aktif ataması kalmamış vardiyaları COMPLETED yapar."""
@@ -193,9 +237,15 @@ class ShiftService(Service):
                 "open_slots": s.headcount - self.store.occupied_slots(s.id),
                 "distance_km": round(dist, 2) if dist is not None else None}
 
-    def detail(self, shift_id: str) -> dict:
-        """İlan detayı: çalışma koşulları, tahmini kazanç ve gerekli belgeler."""
+    def detail(self, shift_id: str, actor: User | None = None) -> dict:
+        """İlan detayı: çalışma koşulları, tahmini kazanç ve gerekli belgeler.
+
+        Taslak (DRAFT) ilanlar yalnızca sahibi işletme ve platform yöneticisi tarafından görülebilir."""
         s = self.store.shifts.get(shift_id)
+        if s.status == ShiftStatus.DRAFT:
+            if actor is None:
+                raise AccessDenied("Taslak ilan yayımlanmadan görüntülenemez")
+            self.require_business(actor, s.business_id)
         biz = self.store.businesses.get(s.business_id)
         loc = biz.locations[s.location_id]
         items = self.calculator.calculate(s.start_at, s.end_at, s.payable_minutes, s.hourly_rate)

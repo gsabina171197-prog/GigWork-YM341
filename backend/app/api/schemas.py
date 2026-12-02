@@ -4,7 +4,17 @@ from __future__ import annotations
 from datetime import date, datetime, time
 from decimal import Decimal
 
-from pydantic import BaseModel, Field, conint
+from pydantic import BaseModel, Field, conint, field_validator
+
+from ..domain.enums import AccountStatus, PaymentStatus
+from zoneinfo import ZoneInfo
+
+
+def local_datetime(value: datetime | None) -> datetime | None:
+    """Convert offset-aware input to the domain’s Istanbul wall clock."""
+    if value is not None and value.tzinfo is not None:
+        return value.astimezone(ZoneInfo("Europe/Istanbul")).replace(tzinfo=None)
+    return value
 
 
 class LoginIn(BaseModel):
@@ -37,10 +47,21 @@ class WorkerRegisterIn(BaseModel):
     city: str
     district: str
     home: Point
-    experience_years: int = 0
+    experience_years: int = Field(0, ge=0, le=60)
     skills: list[str] = []
     availability: list[AvailabilityIn] = []
-    max_travel_km: float = 15.0
+    max_travel_km: float = Field(15.0, gt=0, le=200)
+
+
+class WorkerProfilePatch(BaseModel):
+    """Çalışan profili kısmi güncelleme (FR-02). Gönderilmeyen alanlar değişmez."""
+    city: str | None = None
+    district: str | None = None
+    home: Point | None = None
+    experience_years: int | None = Field(None, ge=0, le=60)
+    skills: list[str] | None = None
+    availability: list[AvailabilityIn] | None = None
+    max_travel_km: float | None = Field(None, gt=0, le=200)
 
 
 class BusinessRegisterIn(BaseModel):
@@ -76,18 +97,23 @@ class ShiftIn(BaseModel):
     application_deadline: datetime | None = None
     publish: bool = False
 
+    _normalize_dates = field_validator("start_at", "end_at", "application_deadline")(local_datetime)
+
 
 class ShiftPatch(BaseModel):
-    title: str | None = None
+    title: str | None = Field(None, min_length=3, max_length=120)
     description: str | None = None
     start_at: datetime | None = None
     end_at: datetime | None = None
-    headcount: int | None = None
-    hourly_rate: Decimal | None = None
-    break_minutes: int | None = None
+    headcount: int | None = Field(None, ge=1, le=500)
+    hourly_rate: Decimal | None = Field(None, gt=0)
+    break_minutes: int | None = Field(None, ge=0)
     required_skills: list[str] | None = None
     required_documents: list[str] | None = None
     application_deadline: datetime | None = None
+
+
+    _normalize_dates = field_validator("start_at", "end_at", "application_deadline")(local_datetime)
 
 
 class DocumentIn(BaseModel):
@@ -121,7 +147,7 @@ class RatingIn(BaseModel):
 
 
 class PaymentStatusIn(BaseModel):
-    status: str
+    status: PaymentStatus
 
 
 class PayRulesIn(BaseModel):
@@ -143,7 +169,7 @@ class ResolveComplaintIn(BaseModel):
 
 
 class AccountStatusIn(BaseModel):
-    status: str
+    status: AccountStatus
 
 
 class ErrorOut(BaseModel):

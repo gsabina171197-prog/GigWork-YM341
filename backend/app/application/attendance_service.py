@@ -123,7 +123,7 @@ class AttendanceService(Service):
     def mark_no_show(self, actor: User, assignment_id: str) -> Assignment:
         a, shift, _ = self._ctx(assignment_id)
         self.require_business(actor, shift.business_id)
-        if self.clock.now() < shift.start_at + timedelta(minutes=self.policy.late_tolerance_min):
+        if self.clock.now() < self._expected_start(a, shift) + timedelta(minutes=self.policy.late_tolerance_min):
             raise ValidationError("Gelmeme kaydı vardiya başladıktan sonra açılabilir")
         self._no_show(a, shift)
         return a
@@ -136,14 +136,19 @@ class AttendanceService(Service):
 
     # -------------------------- hours approval -------------------------------- #
     def suggested_minutes(self, a: Assignment, shift) -> int:
-        """Önerilen onay süresi: planlanan aralık ile gerçekleşen giriş–çıkışın kesişimi − mola."""
+        """Önerilen onay süresi: planlanan aralık ile gerçekleşen giriş–çıkışın kesişimi − mola.
+
+        Mola, çalışılan sürenin planlanan süreye oranında düşülür; vardiyanın yarısında ayrılan
+        çalışandan molanın tamamı kesilmez. İşletme öneriyi onay ekranında değiştirebilir."""
         att = a.attendance
         if not (att.check_in_at and att.check_out_at):
             return 0
         start = max(att.check_in_at, shift.start_at)
         end = min(att.check_out_at, shift.end_at)
         worked = max(0, int((end - start).total_seconds() // 60))
-        return max(0, worked - shift.break_minutes)
+        planned = int((shift.end_at - shift.start_at).total_seconds() // 60)
+        brk = round(shift.break_minutes * worked / planned) if planned else 0
+        return max(0, worked - brk)
 
     def approve_hours(self, actor: User, assignment_id: str, approved_minutes: int | None = None,
                       note: str = "") -> Assignment:

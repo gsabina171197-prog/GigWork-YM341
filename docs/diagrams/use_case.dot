@@ -2,7 +2,7 @@ digraph UC {
   graph [rankdir=LR, fontname="Arial", nodesep=0.18, ranksep=1.1, bgcolor=white, label="GigWork – UML Kullanım Durumu Diyagramı", labelloc=t, fontsize=18];
   node [fontname="Arial", fontsize=12];
   edge [arrowhead=none, color="#555555"];
-  W [label="Çalışan\n(mobil)", shape=box, style="rounded,filled", fillcolor="#1f3a5f", fontcolor=white, width=1.4];
+  W [label="Çalışan\n(mobil web)", shape=box, style="rounded,filled", fillcolor="#1f3a5f", fontcolor=white, width=1.4];
   B [label="İşletme\nYöneticisi (web)", shape=box, style="rounded,filled", fillcolor="#1f3a5f", fontcolor=white, width=1.4];
   A [label="Platform\nYöneticisi (web)", shape=box, style="rounded,filled", fillcolor="#1f3a5f", fontcolor=white, width=1.4];
   T [label="Zamanlayıcı\n(sistem)", shape=box, style="rounded,filled,dashed", fillcolor="#6b7c93", fontcolor=white, width=1.4];

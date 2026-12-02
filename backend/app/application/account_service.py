@@ -66,9 +66,16 @@ class AccountService(Service):
         self.require_self(actor, worker_id)
         profile = self.store.workers.get(worker_id)
         allowed = {"city", "district", "home", "experience_years", "skills", "availability", "max_travel_km"}
+        unknown = set(fields) - allowed
+        if unknown:
+            raise ValidationError(f"Güncellenemeyen alan: {', '.join(sorted(unknown))}")
+        if "experience_years" in fields and not 0 <= fields["experience_years"] <= 60:
+            raise ValidationError("Deneyim 0–60 yıl arasında olmalıdır")
+        if "max_travel_km" in fields and not 0 < fields["max_travel_km"] <= 200:
+            raise ValidationError("Azami yolculuk mesafesi 0–200 km arasında olmalıdır")
+        if "skills" in fields:
+            fields["skills"] = {s.strip().lower() for s in fields["skills"] if s.strip()}
         for k, v in fields.items():
-            if k not in allowed:
-                raise ValidationError(f"Güncellenemeyen alan: {k}")
             setattr(profile, k, v)
         return profile
 
@@ -86,6 +93,8 @@ class AccountService(Service):
             self.require_self(actor, worker_id)
         out = []
         for a, s in self.store.worker_assignments(worker_id):
+            if actor.role == Role.BUSINESS_ADMIN and s.business_id != actor.business_id:
+                continue
             out.append({"assignment_id": a.id, "shift": s.title, "date": s.start_at.date().isoformat(),
                         "status": a.status.value})
         return sorted(out, key=lambda x: x["date"], reverse=True)
@@ -116,8 +125,9 @@ class AccountService(Service):
         limit = today + timedelta(days=within_days)
         found = self.store.documents.list(
             lambda d: d.status == DocumentStatus.APPROVED and d.expires_at is not None
-            and today <= d.expires_at <= limit)
+            and today <= d.expires_at <= limit and not d.expiry_notice_sent)
         for d in found:
+            d.expiry_notice_sent = True
             self.bus.publish(DocumentExpiringSoon(occurred_at=self.clock.now(), document_id=d.id,
                                                   worker_id=d.worker_id, doc_type=d.doc_type,
                                                   days_left=(d.expires_at - today).days))

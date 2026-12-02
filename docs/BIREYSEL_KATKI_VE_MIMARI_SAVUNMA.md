@@ -18,6 +18,10 @@
 - **ADR-0002 Check-out ücret üretmez:** `ShiftCompleted` yalnızca iş akışı olayıdır; ücret `HoursApproved` ile başlar. GPS hatası ücrete otomatik yansımaz, uyarılı kayıtlar açıklamasız onaylanamaz.
 - **ADR-0003 Tek kontenjan → tek çalışan:** Uygulamada `RLock` ile kritik bölge ve kontenjanın yeniden sayılması; şemada kısmi unique index ikinci güvence olarak tasarlandı (çalışan DB adaptörü henüz yok).
 - **ADR-0004 Strategy + sürümlü ücret kuralı:** Her ücret kalemi ayrı strateji; yeni prim hesaplayıcıyı değiştirmeden eklenir; geçmiş kayıtlar kendi kural sürümünü saklar.
+- **ADR-0005 Repository + bellek içi referans:** Servisler depo arayüzüne bağımlı; testler DB'siz koşar. Sınırlılık: veri kalıcı değil, PostgreSQL adaptörü Faz 4.
+- **ADR-0006 Kimlik doğrulama:** PBKDF2 parola özeti + HMAC imzalı 8 saatlik token; rol, işletme yalıtımı ve "yalnızca kendi kaydın" kontrolleri servis katmanında.
+- **ADR-0007 Enjekte edilebilir saat:** Tüm zaman kuralları `Clock` üzerinden; zamanlanmış işler `run_scheduled_jobs()` içinde. Testler belirlenimci, demo saatiyle canlı gösterilebilir.
+- **ADR-0008 Derlemesiz web arayüzü:** Saf JS + ES modülleri, FastAPI aynı sunucudan sunar; npm/derleme yok, CORS yok, tek tıkla çalışır.
 
 ## Savunmada gösterilecekler
 

@@ -51,9 +51,11 @@ def seed(c: Container) -> dict:
         ("Emre Koç", {"karsilama", "iletisim"}, GeoPoint(41.0450, 29.0000)),
         ("Deniz Kurt", {"sayim"}, GeoPoint(41.0800, 29.0200)),
     ]
+    districts = {"Ali Yılmaz": "Beşiktaş", "Zeynep Arslan": "Şişli", "Can Öztürk": "Esenyurt", "Elif Şahin": "Avcılar",
+                 "Burak Çelik": "Sarıyer", "Selin Aydın": "Bakırköy", "Emre Koç": "Beyoğlu", "Deniz Kurt": "Kağıthane"}
     for i, (name, skills, home) in enumerate(specs, start=1):
         u = acc.register_worker(email=f"calisan{i}@gigwork.local", password=PASSWORD, full_name=name,
-                                phone=f"0555100000{i}", city="İstanbul", district="—", home=home,
+                                phone=f"0555100000{i}", city="İstanbul", district=districts[name], home=home,
                                 experience_years=i % 4, skills=skills, max_travel_km=40)
         workers.append(u)
         d = acc.upload_document(u, doc_type="KIMLIK", file_ref=f"s3://docs/{u.id}/kimlik.pdf", expires_at=None)

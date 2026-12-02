@@ -1,16 +1,14 @@
 """Repository pattern.
 
-Application services depend only on the ``Repository`` protocol. The current
-reference implementation keeps data in memory (fast, deterministic tests and
-demo). The PostgreSQL adapter (SQLAlchemy, Faz 4 iş paketi) will implement the
-same protocol against ``db/schema.sql``; the database constraints there
-(unique / exclusion / partial indexes) give the same guarantees under real
-concurrency that the lock below gives in-process.
+Application services use the in-memory identity map. v1.3 adds an optional
+PostgreSQL JSONB transaction boundary around the HTTP unit of work.
+The normalized schema (db/schema.sql) remains a separate design target.
 """
 from __future__ import annotations
 
 import threading
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from typing import Callable, Generic, Iterable, Protocol, TypeVar
 
 from ..domain.entities import (
@@ -110,7 +108,7 @@ class Clock:
 
     def now(self) -> datetime:
         # Demo: naive local time (Europe/Istanbul). DB stores TIMESTAMPTZ.
-        return self._fixed or datetime.now().replace(second=0, microsecond=0)
+        return self._fixed or datetime.now(ZoneInfo("Europe/Istanbul")).replace(tzinfo=None, second=0, microsecond=0)
 
     def set(self, value: datetime) -> None:
         self._fixed = value

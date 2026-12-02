@@ -2,7 +2,8 @@
 
 Dependency Inversion: services receive their collaborators here; swapping the
 in-memory store for the PostgreSQL adapter or the in-process bus for a broker
-only changes this file.
+requires updating the infrastructure/composition boundary. v1.3 loads and saves
+the current Store via the HTTP transaction adapter; domain services are unchanged.
 """
 from __future__ import annotations
 
@@ -66,10 +67,11 @@ def build_container(now: datetime | None = None, pay_rules: PayRuleConfig | None
 
 def run_scheduled_jobs(c: Container) -> dict:
     """Üretimde zamanlayıcının (ör. her 5 dk) çalıştırdığı işler; demo saatinde de tetiklenir."""
+    reminders = c.shifts.send_shift_reminders()
     started = c.shifts.start_due_shifts()
     sweep = c.attendance.sweep()
     expired = c.backups.expire_offers()
     completed = c.shifts.complete_finished_shifts()
     docs = c.accounts.scan_expiring_documents()
-    return {"started_shifts": len(started), **sweep, "expired_offers": expired,
+    return {"reminders": reminders, "started_shifts": len(started), **sweep, "expired_offers": expired,
             "completed_shifts": len(completed), "expiring_documents": len(docs)}

@@ -5,7 +5,7 @@
 - [x] Otomatik testler yerelde geçti: 65 (+4 HTTP testi FastAPI kurulu ortamda)
 - [x] PDF'teki beş senaryo, eşzamanlılık ve idempotentlik testleri var
 - [x] Web arayüzünde tam sunum akışı tarayıcıda denendi (konsol hatası yok)
-- [x] 62 `/api/v1` işlemi `docs/api.md` ve `/docs` (OpenAPI) ile belgelendi
+- [x] 63 `/api/v1` işlemi `docs/api.md` ve `/docs` (OpenAPI) ile belgelendi
 - [ ] GitHub Actions'ta bu sürümün yeşil CI bağlantısı (push sonrası eklenecek)
 - [ ] PostgreSQL adaptörü ve veritabanıyla uçtan uca test
 - [ ] Üretim güvenlik yapılandırması (secret, HTTPS, hız sınırı)

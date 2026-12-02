@@ -51,7 +51,7 @@ export async function loginPage(el, { onLogin }) {
   el.querySelectorAll(".demo-acc").forEach((b) => b.addEventListener("click", () => doLogin(b.dataset.email, "Demo12345!", b).catch(() => {})));
 }
 
-const SKILLS = [["karsilama", "Karşılama"], ["iletisim", "İletişim"], ["ingilizce", "İngilizce"], ["paketleme", "Paketleme"], ["sayim", "Sayım"], ["forklift", "Forklift"], ["kasa", "Kasa"], ["servis", "Servis"]];
+export const SKILLS = [["karsilama", "Karşılama"], ["iletisim", "İletişim"], ["ingilizce", "İngilizce"], ["paketleme", "Paketleme"], ["sayim", "Sayım"], ["forklift", "Forklift"], ["kasa", "Kasa"], ["servis", "Servis"]];
 
 export function registerPage(el) {
   el.innerHTML = `<div class="auth">${hero()}

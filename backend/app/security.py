@@ -14,7 +14,7 @@ import os
 import secrets
 import time
 
-SECRET_KEY = os.environ.get("GIGWORK_SECRET", "dev-only-change-me")
+SECRET_KEY = os.environ.get("GIGWORK_SECRET") or secrets.token_urlsafe(48)
 TOKEN_TTL_SECONDS = 60 * 60 * 8
 _ITER = 200_000
 
@@ -67,6 +67,6 @@ def decode_token(token: str, now: float | None = None) -> dict:
     if not hmac.compare_digest(_b64(expected), sig):
         raise InvalidToken("İmza geçersiz")
     data = json.loads(_unb64(payload))
-    if data["exp"] < (now if now is not None else time.time()):
+    if data["exp"] <= (now if now is not None else time.time()):
         raise InvalidToken("Oturum süresi doldu")
     return data

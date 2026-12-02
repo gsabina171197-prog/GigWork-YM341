@@ -1,0 +1,192 @@
+{
+  "result": "PASS",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/demo/reset",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/me",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/me",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/workers/6ac0c76c89f9/assignments",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shifts/01235c8dd92a",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/demo/clock",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/assignments/f99a4d22bcac/check-in",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/demo/clock",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/backup-offers",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/backup-offers",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/backup-offers",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/backup-offers",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/backup-offers",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/backup-offers/1c3cdbdcf8d5/accept",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/demo/clock",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/assignments/f99a4d22bcac/check-out",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "POST",
+      "path": "/assignments/f99a4d22bcac/approve-hours",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assignments/f99a4d22bcac/earnings",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "method": "GET",
+      "path": "/admin/audit-log",
+      "status": 200,
+      "expected": 200
+    }
+  ],
+  "earnings": {
+    "assignment_id": "f99a4d22bcac",
+    "status": "PAYMENT_RECORDED",
+    "rule_version": "2026.1",
+    "line_items": [
+      {
+        "type": "BASE_PAY",
+        "minutes": 270,
+        "rate": "270",
+        "amount": "1215.00",
+        "description": "Temel ücret 4.50 saat × 270 TL"
+      },
+      {
+        "type": "PLATFORM_FEE",
+        "minutes": 270,
+        "rate": "20",
+        "amount": "90.00",
+        "description": "Platform hizmet bedeli 4.50 saat × 20 TL"
+      }
+    ],
+    "worker_earning": "1215.00",
+    "platform_fee": "90.00",
+    "business_total": "1305.00"
+  },
+  "scope": "Actual local Uvicorn HTTP flow: reset, roles, check-in, no-show, backup acceptance, checkout, approved pay. Not browser testing."
+}

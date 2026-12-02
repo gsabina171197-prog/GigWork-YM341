@@ -1,5 +1,6 @@
 // Çalışan ekranları: iş arama, ilan detayı, vardiyalarım (konumla giriş–çıkış), kazançlar, yedek teklifler, bildirimler, belgeler, profil.
 import { api } from "../api.js";
+import { SKILLS } from "./auth.js";
 import {
   esc, icon, tl, num, fmtDate, fmtDay, fmtTime, fmtDT, range, hours, badge, flagBadges, stars, empty, loading,
   toast, toastError, modal, confirmBox, busy, formData, geoMap, barChart, isoDate, isoLocal, d, flagLabel,
@@ -327,6 +328,8 @@ export async function profile(ctx) {
   ctx.setTitle("Profilim", me.email);
   const [ratings, history] = await Promise.all([api.get(`/ratings/${me.id}`), api.get(`/workers/${me.id}/history`)]);
   const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+  ctx.actions(`<button class="btn" id="edit-profile">${icon("user")} Profili düzenle</button>`)
+    .querySelector("#edit-profile").addEventListener("click", () => editProfile(me, p, ctx));
   ctx.el.innerHTML = `<div class="grid g-main"><div class="grid" style="align-content:start">
     <div class="card card-pad"><div class="row" style="gap:16px"><div class="avatar" style="width:56px;height:56px;font-size:19px">${esc(me.full_name.split(" ").map((x) => x[0]).join(""))}</div>
       <div><h3>${esc(me.full_name)}</h3><div class="muted small">${esc(p.city)} · ${p.experience_years} yıl deneyim</div><div>${stars(p.rating_count ? p.rating_sum / p.rating_count : 0)} <span class="small muted">(${p.rating_count} değerlendirme)</span></div></div></div>
@@ -338,4 +341,41 @@ export async function profile(ctx) {
     <div class="card"><div class="card-h"><h3>Geçmiş işler</h3></div><div class="table-wrap"><table class="t"><tbody>${history.slice(0, 8).map((h) => `<tr><td>${esc(h.shift)}</td><td>${fmtDate(h.date)}</td><td>${badge(h.status)}</td></tr>`).join("") || `<tr><td>${empty("Kayıt yok")}</td></tr>`}</tbody></table></div></div>
   </div>
   <div class="card" style="align-self:start"><div class="card-h"><h3>Hakkımdaki değerlendirmeler</h3></div><div class="card-b">${ratings.length ? ratings.map((r) => `<div style="padding:8px 0;border-bottom:1px dashed var(--line)"><div class="spread">${stars(r.stars)}<span class="small muted">${fmtDate(r.created_at)}</span></div>${r.comment ? `<p class="small" style="margin:4px 0 0">“${esc(r.comment)}”</p>` : ""}</div>`).join("") : empty("Henüz değerlendirme yok", "", "star")}</div></div></div>`;
+}
+
+// FR-02: profil, beceri, müsaitlik ve mesafe tercihlerini güncelleme
+function editProfile(me, p, ctx) {
+  const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+  const days = new Set(p.availability.map((a) => a.weekday));
+  const first = p.availability[0];
+  modal({
+    title: "Profili düzenle", wide: true,
+    body: `<form id="pf" class="form-grid">
+      <div class="field"><label>İl</label><input class="input" name="city" value="${esc(p.city)}" required></div>
+      <div class="field"><label>İlçe</label><input class="input" name="district" value="${esc(p.district)}"></div>
+      <div class="field"><label>Deneyim (yıl)</label><input class="input" type="number" name="experience_years" min="0" max="60" value="${p.experience_years}"></div>
+      <div class="field"><label>Azami yolculuk (km)</label><input class="input" type="number" name="max_travel_km" min="1" max="200" step="1" value="${num(p.max_travel_km)}"></div>
+      <div class="field full"><label>Beceriler</label><div class="checks">${SKILLS.map(([k, v]) => `<label><input type="checkbox" name="skills" value="${k}" ${p.skills.includes(k) ? "checked" : ""}>${v}</label>`).join("")}</div></div>
+      <div class="field full"><label>Müsait günler <span class="hint">(hiçbiri seçilmezse her zaman müsait sayılırsınız)</span></label>
+        <div class="checks">${DAYS.map((dn, i) => `<label><input type="checkbox" name="days" value="${i}" ${days.has(i) ? "checked" : ""}>${dn}</label>`).join("")}</div></div>
+      <div class="field"><label>Başlangıç saati</label><input class="input" type="time" name="start" value="${first ? first.start.slice(0, 5) : "08:00"}"></div>
+      <div class="field"><label>Bitiş saati <span class="hint">(başlangıçtan küçükse gece yarısını geçer)</span></label><input class="input" type="time" name="end" value="${first ? first.end.slice(0, 5) : "23:00"}"></div>
+    </form>`,
+    footer: `<button class="btn ghost" data-close>Vazgeç</button><button class="btn" id="pf-save">Kaydet</button>`,
+    onMount: (m, close) => m.querySelector("#pf-save").addEventListener("click", async (e) => {
+      const form = m.querySelector("#pf");
+      if (!form.reportValidity()) return;
+      const f = formData(form);
+      const dayList = [].concat(f.days || []).map(Number);
+      const body = {
+        city: f.city, district: f.district, experience_years: Number(f.experience_years),
+        max_travel_km: Number(f.max_travel_km), skills: [].concat(f.skills || []),
+        availability: dayList.map((w) => ({ weekday: w, start: `${f.start}:00`, end: `${f.end}:00` })),
+      };
+      try {
+        await busy(e.target, () => api.patch(`/workers/${me.id}/profile`, body));
+        close(); toast("Profil güncellendi", "ok"); ctx.refresh();
+      } catch (err) { toastError(err); }
+    }),
+  });
 }

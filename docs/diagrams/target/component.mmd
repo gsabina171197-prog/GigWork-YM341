@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph FE["Ön yüz bileşenleri (frontend/web)"]
+    M["«component»<br/>Web SPA – çalışan ekranları<br/>(mobil tarayıcı)"]
+    W["«component»<br/>Web SPA – işletme / yönetici ekranları"]
+    MOB["«component» Yerel mobil uygulama<br/>(planlanan)"]
+  end
+  subgraph BE["«subsystem» GigWork Backend (FastAPI)"]
+    AUTH["«component»<br/>Kimlik & Profil<br/>(A, D)"]
+    SHIFT["«component»<br/>İlan & Arama<br/>(B, C)"]
+    MATCH["«component»<br/>Başvuru & Eşleştirme<br/>(E, K)"]
+    ATTN["«component»<br/>Giriş–Çıkış & Saat Onayı<br/>(F, G)"]
+    PAYC["«component»<br/>Ücret & Ödeme<br/>(H, I)"]
+    TRUST["«component»<br/>Puanlama<br/>(J)"]
+    NOTIF["«component»<br/>Bildirim<br/>(L)"]
+    REP["«component»<br/>Raporlama & Yönetim<br/>(M, N)"]
+    EVT["«component»<br/>Event Bus"]
+  end
+  DBC[("«repository»<br/>Store (bellek içi)<br/>PostgreSQL adaptörü: planlanan")]
+  M -- "IAuth, IShiftSearch, IAttendance, IEarnings" --> BE
+  W -- "IShiftAdmin, IApproval, IReports, IAdmin" --> BE
+  MOB -.-> BE
+  MATCH -->|IEligibility| AUTH
+  MATCH -->|IShiftQuery| SHIFT
+  ATTN -->|IAssignment| MATCH
+  ATTN -- "ShiftCompleted / HoursApproved" --> EVT
+  EVT -- "HoursApproved" --> PAYC
+  EVT -- "NoShowRecorded" --> MATCH
+  EVT -- "tüm olaylar" --> NOTIF
+  PAYC -- "EarningsCalculated / PaymentRecordCreated" --> EVT
+  REP -->|IQuery| PAYC
+  TRUST -->|IAssignment| MATCH
+  BE --> DBC
+  style MOB stroke-dasharray: 5 5

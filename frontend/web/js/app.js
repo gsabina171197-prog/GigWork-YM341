@@ -82,6 +82,7 @@ export async function setDemoClock(body, quiet = false) {
   state.demo = r;
   const j = r.jobs || {};
   const notes = [];
+  if (j.reminders) notes.push(`${j.reminders} vardiya hatırlatması gönderildi`);
   if (j.started_shifts) notes.push(`${j.started_shifts} vardiya başladı`);
   if (j.no_show) notes.push(`${j.no_show} gelmeme kaydı → yedek teklifleri gönderildi`);
   if (j.missing_check_out) notes.push(`${j.missing_check_out} eksik çıkış kapatıldı`);

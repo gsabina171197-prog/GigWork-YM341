@@ -1,0 +1,34 @@
+digraph ARCH {
+  graph [rankdir=TB, fontname="Arial", nodesep=0.25, ranksep=0.45, compound=true, bgcolor=white, label="GigWork – Katmanlı + Olay Güdümlü Mimari (Modüler Monolit)", labelloc=t, fontsize=18];
+  node [fontname="Arial", fontsize=12, shape=box, style="rounded,filled", fillcolor="#f2f6fc", color="#5b7db1"];
+  edge [fontname="Arial", fontsize=10, color="#444444"];
+  subgraph cluster_c { label="İstemciler"; style=rounded; color="#999999";
+    MA [label="Web arayüzü (SPA) – çalışan ekranları\nmobil tarayıcı · Geolocation API"];
+    WP [label="Web arayüzü (SPA) – işletme / yönetici ekranları\nHTML · CSS · ES modülleri (derlemesiz)"];
+    MOB [label="Yerel mobil uygulama\n(planlanan · Faz 6)", style="dashed,rounded", fillcolor=white, color="#999999", fontcolor="#777777"]; }
+  subgraph cluster_p { label="Sunum Katmanı – FastAPI: REST /api/v1 + statik web (/)"; style=rounded; color="#1f3a5f";
+    R [label="Router'lar · Pydantic şemaları · Bearer token · RBAC · hata→HTTP eşleme · OpenAPI (/docs)", width=9, fillcolor="#dfe9f7"]; }
+  subgraph cluster_a { label="Uygulama Katmanı – Servisler (use case'ler)"; style=rounded; color="#1f3a5f";
+    S1 [label="AccountService\n(A, D)"]; S2 [label="ShiftService\n(B, C)"]; S3 [label="ApplicationService\n(E)"]; S4 [label="AttendanceService\n(F, G)"];
+    S5 [label="PayrollService\n(H, I)"]; S6 [label="BackupService\n(K)"]; S7 [label="RatingService\n(J)"]; S8 [label="NotificationService\n(L)"]; S9 [label="Reporting/Admin\n(M, N)"];
+    {rank=same; S1; S2; S3; S4; S5}
+    {rank=same; S6; S7; S8; S9}
+    S1 -> S6 [style=invis]; S3 -> S8 [style=invis]; S5 -> S9 [style=invis]; }
+  subgraph cluster_d { label="Domain Katmanı – saf Python (framework bağımsız)"; style=rounded; color="#1f3a5f";
+    node [fillcolor="#fff7e6", color="#c58b00"];
+    D1 [label="Entity'ler\nShift · Assignment · …"]; D2 [label="State\nvardiya/başvuru durumu"]; D3 [label="Specification\nuygunluk kuralları"];
+    D4 [label="Strategy\nnormal/gece/hafta sonu"]; D5 [label="Domain Event'ler"]; {rank=same; D1; D2; D3; D4; D5} }
+  subgraph cluster_i { label="Altyapı Katmanı"; style=rounded; color="#1f3a5f";
+    BUS [label="EventBus (Observer)\nkuyruklu dağıtım · hata izolasyonu", shape=box, fillcolor="#e8f5e9", color="#2e7d32"];
+    REPO [label="Repository / Unit of Work\nbellek içi (uygulanan) · PostgreSQL adaptörü (planlanan)"];
+    OUT [label="Outbox · event_log\n(işlem kayıtları)"]; {rank=same; BUS; REPO; OUT} }
+  DB [label="PostgreSQL 16\n(şema hazır, CI’da doğrulanır)", shape=cylinder, style="dashed,filled", fillcolor="#f3f3f3", color="#555555"];
+  PUSH [label="Push / e-posta sağlayıcı\n(planlanan)", shape=box, style="dashed,rounded"];
+  MA -> R [label=" HTTPS/JSON"]; WP -> R [label=" HTTPS/JSON"]; MOB -> R [style=dashed, color="#999999"];
+  R -> S3 [lhead=cluster_a];
+  S8 -> D3 [ltail=cluster_a, lhead=cluster_d, label=" kullanır"];
+  D3 -> REPO [ltail=cluster_d, lhead=cluster_i, label=" arayüzler (DIP)", dir=back, style=dashed];
+  S6 -> BUS [ltail=cluster_a, dir=both, label=" publish / subscribe\n (Observer)", color="#2e7d32", fontcolor="#2e7d32"];
+  REPO -> DB [style=dashed]; OUT -> DB [style=dashed];
+  S8 -> PUSH [style=dashed, constraint=false];
+}

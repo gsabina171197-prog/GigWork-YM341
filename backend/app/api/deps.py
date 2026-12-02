@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import dataclasses
+from contextvars import ContextVar
 import os
+import threading
 from datetime import date, datetime, time
 from decimal import Decimal
 from enum import Enum
@@ -14,32 +16,40 @@ from ..domain.entities import Assignment, Shift, User
 from ..domain.enums import AccountStatus
 from ..security import InvalidToken, decode_token
 
+REQUEST_CONTAINER: ContextVar[Container | None] = ContextVar("gigwork_request_container", default=None)
 _STATE: dict[str, Container] = {}
+_STATE_LOCK = threading.Lock()
 
 
 def new_container() -> Container:
     """Uygulama kapsayıcısını oluşturur; GIGWORK_SEED=1 ise demo verisi (geçmiş vardiyalar dahil) yüklenir."""
     c = build_container()
-    if os.environ.get("GIGWORK_SEED", "1") == "1":
+    if os.environ.get("GIGWORK_SEED", "0") == "1":
         from ..seed import seed, seed_demo_timeline, seed_history
         seed_demo_timeline(c, seed_history(c, seed(c)))
     return c
 
 
 def get_container() -> Container:
+    request_container = REQUEST_CONTAINER.get()
+    if request_container is not None:
+        return request_container
     if "c" not in _STATE:
-        _STATE["c"] = new_container()
+        with _STATE_LOCK:            # ilk isteklerin eşzamanlı gelmesinde tek kapsayıcı oluşturulur
+            if "c" not in _STATE:
+                _STATE["c"] = new_container()
     return _STATE["c"]
 
 
 def reset_container() -> Container:
-    _STATE["c"] = new_container()
-    return _STATE["c"]
+    with _STATE_LOCK:
+        _STATE["c"] = new_container()
+        return _STATE["c"]
 
 
 def demo_enabled() -> bool:
     """Demo uç noktaları (saat kontrolü, sıfırlama) yalnızca GIGWORK_DEMO=1 iken açıktır. Üretimde 0 yapılmalıdır."""
-    return os.environ.get("GIGWORK_DEMO", "1") == "1"
+    return os.environ.get("GIGWORK_DEMO", "0") == "1"
 
 
 def current_user(authorization: str = Header(default=""), c: Container = Depends(get_container)) -> User:

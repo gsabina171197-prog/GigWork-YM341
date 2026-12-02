@@ -89,7 +89,7 @@ Sistem bu göstergelerin çoğunu zaten raporlamaktadır (İşletme → Raporlar
 
 | Faz | İçerik |
 |---|---|
-| Faz 1–3 (tamamlandı) | Alan modeli, 4 tasarım deseni, olay zinciri, REST API (62 uç nokta), web arayüzü, 65 otomatik test, CI |
+| Faz 1–3 (tamamlandı) | Alan modeli, 4 tasarım deseni, olay zinciri, REST API (63 uç nokta), web arayüzü, 102 otomatik test, CI |
 | Faz 4 | PostgreSQL depo adaptörü (şema hazır: `db/schema.sql`), kalıcı olay kaydı (outbox), yük testi |
 | Faz 5 | Ödeme kuruluşu entegrasyonu (gerçek para transferi), e-imza/KVKK süreçleri |
 | Faz 6 | Yerel mobil uygulama (push bildirim, arka planda konum yok – yalnızca giriş–çıkış anında) |

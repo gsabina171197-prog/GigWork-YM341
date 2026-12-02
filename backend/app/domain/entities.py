@@ -138,6 +138,7 @@ class Document:
     status: DocumentStatus = DocumentStatus.PENDING
     reviewed_by: str | None = None
     review_note: str = ""
+    expiry_notice_sent: bool = False    # süre uyarısı yalnızca bir kez gönderilir
     id: str = field(default_factory=new_id)
 
     def is_valid_on(self, day: date) -> bool:
@@ -266,6 +267,7 @@ class Assignment:
     approved_minutes: int | None = None
     approved_by: str | None = None
     approval_note: str = ""
+    reminder_sent: bool = False          # vardiya hatırlatması yalnızca bir kez gönderilir
     history: list[tuple[str, datetime]] = field(default_factory=list)
     id: str = field(default_factory=new_id)
     _state: AssignmentState = field(default_factory=Applied, repr=False)

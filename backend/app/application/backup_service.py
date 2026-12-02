@@ -152,4 +152,6 @@ class BackupService(Service):
 
     def my_offers(self, actor: User) -> list[BackupOffer]:
         self.require_role(actor, Role.WORKER)
-        return self.store.offers.list(lambda o: o.worker_id == actor.id and o.status == OfferStatus.PENDING)
+        now = self.clock.now()   # zamanlanmış iş henüz çalışmadıysa süresi geçen teklifler gösterilmez
+        return self.store.offers.list(lambda o: o.worker_id == actor.id and o.status == OfferStatus.PENDING
+                                      and not o.is_expired(now))

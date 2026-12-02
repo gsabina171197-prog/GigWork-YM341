@@ -3,9 +3,14 @@ classDiagram
   class Specification {
     <<abstract>>
     +evaluate(ctx) Result
-    +and_(other)
-    +or_(other)
-    +not_()
+    +is_satisfied_by(ctx) bool
+    +#95;#95;and#95;#95;(other) AndSpecification
+    +#95;#95;or#95;#95;(other) OrSpecification
+    +#95;#95;invert#95;#95;() NotSpecification
+  }
+  class Result {
+    +ok: bool
+    +reasons: list~str~
   }
   class EligibilityContext {
     +user
@@ -18,12 +23,19 @@ classDiagram
   class AndSpecification {
     +specs: Specification[]
   }
+  class OrSpecification {
+    +specs: Specification[]
+  }
+  class NotSpecification {
+    +spec: Specification
+  }
   Specification <|-- AndSpecification
+  Specification <|-- OrSpecification
+  Specification <|-- NotSpecification
   AndSpecification o-- Specification
   Specification <|-- HasRequiredSkills
   Specification <|-- HasValidRequiredDocuments
   Specification <|-- NoScheduleConflict
-  Specification <|-- CapacityAvailable
-  Specification <|-- WithinAvailability
-  Specification <|-- WithinTravelDistance
   Specification ..> EligibilityContext
+  Specification ..> Result
+  note for HasRequiredSkills "Aynı şekilde Specification alt sınıfı olan diğer kurallar:<br/>AccountIsActive, ShiftIsOpenForApplications,<br/>NotAlreadyApplied, CapacityAvailable,<br/>WithinAvailability, WithinTravelDistance"

@@ -11,6 +11,7 @@ from ..schemas import (
     LoginIn,
     ReviewIn,
     TokenOut,
+    WorkerProfilePatch,
     WorkerRegisterIn,
 )
 
@@ -46,6 +47,16 @@ def me(user=Depends(current_user), c=Depends(get_container)):
     elif user.business_id:
         out["business"] = plain(c.store.businesses.get(user.business_id))
     return out
+
+
+@router.patch("/workers/{worker_id}/profile")
+def update_profile(worker_id: str, body: WorkerProfilePatch, user=Depends(current_user), c=Depends(get_container)):
+    changes = body.model_dump(exclude_none=True)
+    if body.home is not None:
+        changes["home"] = GeoPoint(body.home.lat, body.home.lng)
+    if body.availability is not None:
+        changes["availability"] = [AvailabilityWindow(a.weekday, a.start, a.end) for a in body.availability]
+    return plain(c.accounts.update_worker_profile(user, worker_id, **changes))
 
 
 @router.get("/workers/{worker_id}/history")

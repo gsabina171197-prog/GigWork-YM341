@@ -1,0 +1,12 @@
+[OK ] class_domain.mmd
+[OK ] class_observer.mmd
+[OK ] class_spec.mmd
+[OK ] class_state.mmd
+[OK ] class_strategy.mmd
+[OK ] er_core.mmd
+[OK ] er_operations.mmd
+[OK ] seq_backup.mmd
+[OK ] seq_pay_chain.mmd
+[OK ] state_assignment.mmd
+[OK ] state_shift.mmd
+Sonuç: diyagramlar kodla tutarlı

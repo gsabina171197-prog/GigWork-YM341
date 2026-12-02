@@ -1,0 +1,50 @@
+........................................................................ [ 70%]
+..............................                                           [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name                                      Stmts   Miss  Cover
+-------------------------------------------------------------
+app/__init__.py                               0      0   100%
+app/api/__init__.py                           0      0   100%
+app/api/deps.py                              64     16    75%
+app/api/routers/__init__.py                   0      0   100%
+app/api/routers/admin.py                     54     12    78%
+app/api/routers/applications.py              31      5    84%
+app/api/routers/attendance.py                26      4    85%
+app/api/routers/auth.py                      48     15    69%
+app/api/routers/backups.py                   12      1    92%
+app/api/routers/demo.py                      35     10    71%
+app/api/routers/engagement.py                20      4    80%
+app/api/routers/payments.py                  18      3    83%
+app/api/routers/shifts.py                    41      8    80%
+app/api/schemas.py                          123      0   100%
+app/application/__init__.py                   0      0   100%
+app/application/account_service.py           89      7    92%
+app/application/application_service.py      104     24    77%
+app/application/attendance_service.py       146      7    95%
+app/application/backup_service.py           114     15    87%
+app/application/base.py                      25      2    92%
+app/application/notification_service.py      67      4    94%
+app/application/payroll_service.py           84      3    96%
+app/application/rating_service.py            37      4    89%
+app/application/reporting_service.py        114     48    58%
+app/application/shift_service.py            191     23    88%
+app/container.py                             46      0   100%
+app/domain/__init__.py                        0      0   100%
+app/domain/entities.py                      319      5    98%
+app/domain/enums.py                          61      0   100%
+app/domain/errors.py                         18      0   100%
+app/domain/events.py                        138      0   100%
+app/domain/geo.py                            25      1    96%
+app/domain/pricing.py                       107      6    94%
+app/domain/specifications.py                128      4    97%
+app/domain/states.py                        163     20    88%
+app/infrastructure/__init__.py                0      0   100%
+app/infrastructure/event_bus.py              40      3    92%
+app/infrastructure/repositories.py           64      2    97%
+app/main.py                                  22      1    95%
+app/security.py                              48      4    92%
+app/seed.py                                 101     59    42%
+-------------------------------------------------------------
+TOTAL                                      2723    320    88%

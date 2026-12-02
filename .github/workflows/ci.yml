@@ -17,6 +17,15 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check app tests --select E,F --ignore E501,E702,E731
       - run: pytest --cov=app --cov-report=term-missing
+  uml:
+    name: UML–kod tutarlılığı
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_uml_consistency.py
   schema:
     runs-on: ubuntu-latest
     services:
@@ -31,3 +40,13 @@ jobs:
       - run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f db/schema.sql
         env:
           PGPASSWORD: postgres
+      - run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f db/runtime_schema.sql
+        env:
+          PGPASSWORD: postgres
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r backend/requirements-dev.txt
+      - run: pytest backend/tests/test_postgres_state.py -v
+        env:
+          GIGWORK_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres

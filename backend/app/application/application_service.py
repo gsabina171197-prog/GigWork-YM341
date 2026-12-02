@@ -77,19 +77,26 @@ class ApplicationService(Service):
             if not result:
                 raise EligibilityError("Aday artık uygun değil", details=result.reasons)
             a.accept(self.clock.now())
+            auto_rejected = []
             if self.store.occupied_slots(shift.id) >= shift.headcount:
                 shift.mark_full()
-                self._auto_reject_rest(shift.id)
+                auto_rejected = self._auto_reject_rest(shift.id)
+        # Olaylar kilit dışında yayımlanır: olay işleyicileri de Store.lock aldığından
+        # kilit içinde yayımlamak iki iş parçacığı arasında kilitlenmeye (deadlock) yol açabilir.
         self.bus.publish(ApplicationAccepted(occurred_at=self.clock.now(), assignment_id=a.id,
                                              shift_id=shift.id, worker_id=a.worker_id))
+        for other in auto_rejected:
+            self.bus.publish(ApplicationRejected(occurred_at=self.clock.now(), assignment_id=other.id,
+                                                 shift_id=shift.id, worker_id=other.worker_id))
         return a
 
-    def _auto_reject_rest(self, shift_id: str) -> None:
+    def _auto_reject_rest(self, shift_id: str) -> list[Assignment]:
+        rejected = []
         for other in self.store.assignments_of_shift(shift_id):
             if other.status == AssignmentStatus.APPLIED:
                 other.reject(self.clock.now())
-                self.bus.publish(ApplicationRejected(occurred_at=self.clock.now(), assignment_id=other.id,
-                                                     shift_id=shift_id, worker_id=other.worker_id))
+                rejected.append(other)
+        return rejected
 
     def reject(self, actor: User, assignment_id: str) -> Assignment:
         a = self.store.assignments.get(assignment_id)

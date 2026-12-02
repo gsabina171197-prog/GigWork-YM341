@@ -1,0 +1,33 @@
+flowchart TB
+  subgraph Now["Mevcut dağıtım (demo / sunum)"]
+    direction LR
+    subgraph Laptop["«device» Windows / macOS / Linux bilgisayar"]
+      direction LR
+      BAT["«artifact» START_GIGWORK_WINDOWS.bat · start.sh"]
+      UV0["«execution env» Uvicorn + FastAPI<br/>REST /api/v1 + web arayüzü (/)<br/>bellek içi Store · demo saati"]
+      BR0["«execution env» Web tarayıcı<br/>http://localhost:8000"]
+    end
+  end
+  subgraph Target["Hedef üretim dağıtımı (planlanan)"]
+    direction LR
+    subgraph Phone["«device» Telefon"]
+      MB["«execution env» Mobil tarayıcı<br/>(ileride yerel uygulama)"]
+    end
+    subgraph PC["«device» İşletme / yönetici bilgisayarı"]
+      BR["«execution env» Web tarayıcı"]
+    end
+    subgraph Cloud["«node» Bulut VM / container platformu"]
+      direction LR
+      NG["«execution env» Nginx<br/>TLS · ters vekil"]
+      UV["«artifact» gigwork-api<br/>Uvicorn + FastAPI (×2 replika)"]
+      SCH["«artifact» zamanlayıcı<br/>run_scheduled_jobs()"]
+      PG[("PostgreSQL 16")]
+    end
+  end
+  BAT --> UV0
+  BR0 -- "HTTP 8000" --> UV0
+  MB -- "HTTPS 443" --> NG
+  BR -- "HTTPS 443" --> NG
+  NG -- "HTTP 8000" --> UV
+  UV -- "TCP 5432" --> PG
+  SCH -- "TCP 5432" --> PG

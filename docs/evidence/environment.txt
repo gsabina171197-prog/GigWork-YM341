@@ -1,0 +1,5 @@
+Yerel: Python 3.13.5, pytest; 102 test, 0 hata, 0 atlama. Satır kapsamı 88%.
+Uvicorn /api/health: HTTP 200, {"status":"ok"}.
+Chromium: ERR_BLOCKED_BY_ADMINISTRATOR (canlı tarayıcı doğrulaması tamamlanmadı).
+Ruff ve psql bu ortamda kurulu değil. GitHub canlı erişimi yok.
+Canlı Uvicorn HTTP demo: 27 istek, PASS; çalışan 1215.00, hizmet bedeli 90.00, işletme toplamı 1305.00 TL.
